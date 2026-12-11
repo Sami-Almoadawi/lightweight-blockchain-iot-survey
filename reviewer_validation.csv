@@ -1,0 +1,3 @@
+reviewer,validated,agreed,disagreed,raw_agreement,reported_kappa,provenance
+Ahmad Silmi Alofi,11000,10890,110,0.990,0.97,Author-reported; aggregate validation against initial decisions
+Hassan Hashem,8000,7760,240,0.970,0.91,Author-reported; aggregate validation against initial decisions

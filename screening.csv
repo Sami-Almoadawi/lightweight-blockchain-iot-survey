@@ -1,0 +1,25 @@
+stage,category,count,provenance
+Identification,IEEE Xplore (unique exported records),9678,Supplied aggregate audit
+Identification,Scopus,8362,Supplied aggregate audit
+Identification,Web of Science Core Collection (unique exported),4912,Supplied aggregate audit
+Identification,ScienceDirect (Title/Abstract/Keywords),852,Supplied aggregate audit
+Identification,arXiv (API),251,Supplied aggregate audit
+Identification,Springer Nature Link (Title),85,Supplied aggregate audit
+Identification,MDPI,74,Supplied aggregate audit
+Identification,Total records identified across 7 exported databases,24214,Supplied aggregate audit
+Removed before screening,"Cross-database duplicates removed (by DOI: 8,458; by Title: 377)",8835,Supplied aggregate audit
+Removed before screening,"Outside publication window 2016-2026 (e.g., 2027 Early Access)",13,Supplied aggregate audit
+Removed before screening,Non-English language records,136,Supplied aggregate audit
+Removed before screening,"Non-primary document types (editorials, books, standards, errata, front matter)",921,Supplied aggregate audit
+Screening,Records screened (Title & Abstract),14309,Supplied aggregate audit
+Screening - Excluded,"Secondary studies (surveys, systematic/scoping/bibliometric reviews)",1478,Supplied aggregate audit
+Screening - Excluded,Out of scope: no IoT / constrained-endpoint workflow,2559,Supplied aggregate audit
+Screening - Excluded,Out of scope: no blockchain / DLT mechanism,994,Supplied aggregate audit
+Screening - Excluded,Out of scope: no lightweight / consensus / storage design focus,3104,Supplied aggregate audit
+Screening - Excluded,Out of scope: generic IoT-blockchain without resource-constrained focus,3081,Supplied aggregate audit
+Screening - Excluded,Total records excluded at Title & Abstract screening,11216,Supplied aggregate audit
+Eligibility,Reports sought for full-text eligibility assessment,3093,Supplied aggregate audit
+Eligibility,Reports assessed,3093,Author account
+Eligibility,"Excluded, combined reasons",3052,Author account
+Included,Core designs,41,Study-level extraction register
+Extension,Industrial designs outside flow,5,Purposive extension
