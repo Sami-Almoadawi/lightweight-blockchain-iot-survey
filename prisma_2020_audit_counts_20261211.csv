@@ -1,0 +1,21 @@
+﻿PRISMA_Stage,Category,Count
+Identification,IEEE Xplore (unique exported records),9678
+Identification,Scopus,8362
+Identification,Web of Science Core Collection (unique exported),4912
+Identification,ScienceDirect (Title/Abstract/Keywords),852
+Identification,arXiv (API),251
+Identification,Springer Nature Link (Title),85
+Identification,MDPI,74
+Identification,Total records identified across 7 exported databases,24214
+Removed before screening,"Cross-database duplicates removed (by DOI: 8,458; by Title: 377)",8835
+Removed before screening,"Outside publication window 2016-2026 (e.g., 2027 Early Access)",13
+Removed before screening,Non-English language records,136
+Removed before screening,"Non-primary document types (editorials, books, standards, errata, front matter)",921
+Screening,Records screened (Title & Abstract),14309
+Screening - Excluded,"Secondary studies (surveys, systematic/scoping/bibliometric reviews)",1478
+Screening - Excluded,Out of scope: no IoT / constrained-endpoint workflow,2559
+Screening - Excluded,Out of scope: no blockchain / DLT mechanism,994
+Screening - Excluded,Out of scope: no lightweight / consensus / storage design focus,3104
+Screening - Excluded,Out of scope: generic IoT-blockchain without resource-constrained focus,3081
+Screening - Excluded,Total records excluded at Title & Abstract screening,11216
+Eligibility,Reports sought for full-text eligibility assessment,3093
