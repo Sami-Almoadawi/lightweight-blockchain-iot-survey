@@ -2,9 +2,9 @@
 
 ## Manuscript and evidence
 
-Compile `main.tex` with pdfLaTeX until cross-references stabilize (normally three runs). The source includes 11 numbered sections, three appendices, a linked glossary, 7 figures, 22 tables and 127 numbered references. Each bibliography key identifies the same work in references.tex, references.bib, source_register.csv and reference_changes.csv. The reference_changes.csv register maps revision (4) to the current edition.
+Compile `main.tex` with pdfLaTeX until cross-references stabilize (normally three runs). The source includes 11 numbered sections, three appendices, a linked glossary, 7 figures, 22 tables and 127 numbered references. Each bibliography key identifies the same work in references.tex, references.bib, source_register.csv and reference_changes.csv. The reference_changes.csv register maps the previous (Final-3) numbering to the current first-citation numbering.
 
-The PRISMA inputs and 41 core study identities remain fixed. The 30 study rows in Tables 16–20 include 25 core designs and five external industrial exemplars. Table 21 adds the eight core Mobility studies. The complete core register is extraction.csv. Run `python calculations.py` for the flow, year strata, wire budgets and IPv6 reassembly accounting.
+The PRISMA inputs and 41 core study identities remain fixed. The 30 study rows in Tables 16–20 (Appendix B) include 25 core designs and five external industrial exemplars. Table 21 adds the eight core Mobility studies. The complete core register is extraction.csv. Run `python calculations.py` for the flow, year strata, wire budgets and IPv6 reassembly accounting.
 
 ## Host benchmarking
 
@@ -17,3 +17,9 @@ benchmark_environment.json identifies the host, versions, sampling design and co
 The vector masters in figures/ compile directly in pdfLaTeX. `python generate_figures.py` regenerates the six analytical drawings as matching SVG and TikZ. It preserves the PRISMA vector assets. The Word edition embeds every SVG with a matching 384-dpi PNG compatibility rendering. It retains the editable PRISMA drawing group, native Word equations, citation bookmarks and glossary tooltips.
 
 The supplied Word edition already contains all 38 linked Study entries. If a later converter drops these links, `python restore_word_study_links.py input.docx output.docx` uses the appendix and bibliography keys to repair them. On Windows, validate_word_desktop.ps1 can additionally render a local manuscript copy through desktop Word.
+
+## Final-6 Verification Updates
+
+- `tlb_iot_benchmark.py --self-test` executes all 7 wire-length checks plus 6 Appendix A boundary tests (`m=0` empty-block rejection, `m=1` singleton `d=0` 241 B receipt, `m=17` last-leaf proof, explicit-nonce tamper rejection under origin signature, full ML-DSA-44 origin-to-receipt vector, and stateful stale-epoch/rollback rejection) without overwriting the published AMD EPYC 7763 timing CSVs.
+- `calculations.py` additionally verifies the 38-row `domain_evidence.csv` (33 core + 5 industrial), 200-device weighted mean downlink (`819.52` vs. `848` on-air B), and separate 4-tenant root alternatives (`337 B` at N=200; `529 B` / `14.464` channel equivalents at N=20,000).
+- `SHA256SUMS.txt` provides per-file SHA-256 digests for all release artifacts.

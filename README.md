@@ -18,7 +18,7 @@ This repository provides the complete reproducible artifacts, PRISMA 2020 search
 | Records removed before screening | 9,905 | 8,835 duplicates (8,458 DOI + 377 title), 13 date, 136 non-English, 921 ineligible type |
 | Records screened (title/abstract) | 14,309 | Independent validation: κ = 0.97 (*N* = 11,000); κ = 0.91 (*N* = 8,000) |
 | Full-text reports assessed | 3,093 | 0 unretrieved; 3,052 excluded at full text |
-| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 16–20 map 30 designs; Table 21 maps 8 Mobility studies) |
+| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 16–20 map 38 domain rows (33 core + 5 industrial); Table 21 maps 8 Mobility studies) |
 
 ### TLB-IoT Worked Budget & Host Timing Highlights
 
@@ -88,3 +88,9 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 ## License
 
 Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [`LICENSE`](LICENSE) for details.
+
+## Release Verification (Final-6)
+
+- Run `python3 calculations.py` to verify all PRISMA counts, 38-row `domain_evidence.csv`, typical vs. ceiling block averages (`819.52` vs. `848` on-air B), separate 4-tenant root budgets (`337 B` / `529 B` / `14.464` ch equiv), aggregate 20,000-device radio load (`15.75` ch equiv), and packet-loss sensitivity.
+- Run `python3 tlb_iot_benchmark.py --self-test` to verify all 7 wire-length assertions, explicit-nonce origin signature coverage, singleton `m=1 (d=0, 241 B)` proof, empty-block rejection, non-power-of-two last-leaf proof, full ML-DSA-44 origin-to-receipt vector, and stateful stale-epoch/rollback rejection without overwriting the published AMD EPYC 7763 timing CSVs.
+- Verify file integrity against `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`).

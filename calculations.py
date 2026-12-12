@@ -19,7 +19,7 @@ def cost(message,current):
     frames=frame_sizes(message)
     return len(frames),sum(frames),3*current/1000*8*sum(frames)/250000*1e6
 if __name__=='__main__':
-    for m,i in [(273,18.8),(104,17.4),(120,17.4),(2460,17.4),(401,18.8),(593,18.8),(7260,18.8),(7469,18.8)]:
+    for m,i in [(241,18.8),(273,18.8),(104,17.4),(120,17.4),(2460,17.4),(337,18.8),(369,18.8),(401,18.8),(529,18.8),(593,18.8),(7260,18.8),(7469,18.8)]:
         print(m,cost(m,i))
     import csv
     from pathlib import Path
@@ -34,11 +34,15 @@ if __name__=='__main__':
     assert sum(audit[8:12]) == 9905 and audit[7] - sum(audit[8:12]) == audit[12] == 14309
     assert sum(audit[13:18]) == audit[18] == 11216 and audit[12] - audit[18] == audit[19] == 3093
     assert audit[19] - 3052 == len(records('extraction.csv')) == 41
+    dom_rows = records('domain_evidence.csv')
+    assert len(dom_rows) == 38
+    assert sum(1 for r in dom_rows if r['stratum'] == 'Core') == 33
+    assert sum(1 for r in dom_rows if r['stratum'] != 'Core') == 5
     annual = records('year_distribution.csv')
     assert sum(int(row['screened']) for row in annual) == 14309
     assert sum(int(row['coded_core']) for row in annual) == 41
     assert 10890 / 11000 == .99 and 7760 / 8000 == .97
-    print("Search arithmetic, annual strata and raw agreements reconcile.")
+    print("Search arithmetic, annual strata, 38-row domain evidence, and raw agreements reconcile.")
 
     ipv6_datagram = 48 + 401
     reassembly_subtotal = 2 * 127 + ipv6_datagram
@@ -47,9 +51,30 @@ if __name__=='__main__':
     assert (ipv6_datagram, reassembly_subtotal, with_pending, remaining) == (449, 703, 735, 9505)
     print("IPv6 datagram, two frame buffers plus datagram, pending digest subtotal, remaining SRAM:", ipv6_datagram, reassembly_subtotal, with_pending, remaining)
 
-    # Aggregate radio capacity at N = 20,000 devices (1 reading/min, depth-11 classical receipt)
-    rate_hz = 20000 / 60.0
+    # Singleton block receipt (m = 1, d = 0)
+    assert cost(241, 18.8)[:2] == (4, 517)
+
+    # Typical vs. ceiling 200-device blocks (8 blocks of 17 leaves + 4 blocks of 16 leaves per minute)
+    f17, air17, _ = cost(401, 18.8)
+    f16, air16, _ = cost(369, 18.8)
+    weighted_downlink_air = (8 * 17 * air17 + 4 * 16 * air16) / 200.0
+    assert (f17, air17, f16, air16) == (7, 848, 6, 759)
+    assert round(weighted_downlink_air, 2) == 819.52
+    print(f"200-device blocks: 17-leaf ceiling={air17} B, 16-leaf={air16} B, weighted mean={weighted_downlink_air:.2f} air B/reading.")
+
+    # Separate per-tenant roots (4 equal tenants) vs. pooled single-root certificate
+    f_t200, air_t200, _ = cost(337, 18.8)   # N=200 -> 50/tenant -> ceil(50*5/60)=5 leaves (d=3) -> 337 B
+    f_t20k, air_t20k, _ = cost(529, 18.8)   # N=20,000 -> 5,000/tenant -> ceil(5000*5/60)=417 leaves (d=9) -> 529 B
+    assert (f_t200, air_t200) == (6, 727)
+    assert (f_t20k, air_t20k) == (8, 1033)
     upload_air = cost(104, 17.4)[1]
+    rate_hz = 20000 / 60.0
+    sep_per_reading = upload_air + air_t20k
+    sep_chan_equiv = (rate_hz * sep_per_reading * 8) / 250000.0
+    assert sep_per_reading == 1356 and round(sep_chan_equiv, 3) == 14.464 and ceil(sep_chan_equiv) == 15
+    print(f"Separate 4-tenant roots: N=200 -> 337 B ({f_t200}f); N=20k -> 529 B ({f_t20k}f, {air_t20k} air B down, {sep_chan_equiv:.3f} ch equiv).")
+
+    # Pooled aggregate radio capacity at N = 20,000 devices (1 reading/min, depth-11 classical receipt)
     receipt_d11_air = cost(593, 18.8)[1]
     per_reading_air = upload_air + receipt_d11_air
     agg_bps = rate_hz * per_reading_air * 8
@@ -57,7 +82,7 @@ if __name__=='__main__':
     assert per_reading_air == 1477
     assert round(agg_bps / 1e6, 2) == 3.94
     assert round(chan_equiv, 2) == 15.75 and ceil(chan_equiv) == 16
-    print(f"Aggregate radio (20k devices): {per_reading_air} air B/reading, {agg_bps/1e6:.2f} Mbps, {chan_equiv:.2f} channels (min {ceil(chan_equiv)}).")
+    print(f"Pooled aggregate radio (20k devices): {per_reading_air} air B/reading, {agg_bps/1e6:.2f} Mbps, {chan_equiv:.2f} channels (min {ceil(chan_equiv)}).")
 
     # Packet-loss sensitivity P(complete) = (1 - p)^F without retransmission
     for p, exp_c, exp_pq in [(0.01, 93.21, 30.85), (0.02, 86.81, 9.41), (0.05, 69.83, 0.25), (0.10, 47.83, 0.00044)]:

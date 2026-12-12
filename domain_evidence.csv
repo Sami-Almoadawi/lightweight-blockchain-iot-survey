@@ -1,0 +1,39 @@
+﻿source,domain,endpoint RFC class,platform or agreement,evaluation,"placement, observation and metric boundary",doi,stratum
+Bu2,Buildings,Not reported,Not reported,Prototype / testbed,Lock authenticates a mobile credential; separate curve timing from end-to-end opening.,10.3390/app14072978,Core
+Bu5,Buildings,Not reported,Fabric; orderer unspecified,MCU testbed,Facial recognition drives physical admission; a ledger records the decision. No-face image path: 174 ms.,10.3390/electronics11182971,Core
+Bu8,Buildings,Not reported,Clique authority,MCU testbed,NodeMCU bracelet reports visitor presence; device authentication does not establish physical intent.,10.3390/cryptography6040065,Core
+XB1,Buildings,Not reported,MultiChain,Simulation,NS-3 models devices in a smart building; MultiChain runs on a host. Trust-score transactions do not measure endpoint radio energy.,10.3390/engproc2022020024,Core
+XB2,Buildings,Not reported,Ethereum; rule unspecified,Prototype / testbed,Section 4 and Table 3 place the Ethereum gateway evaluation on an i7-8700 with 32 GB of RAM.,10.3390/pr9091593,Core
+XB4,Buildings,Not reported,Hierarchical PoW,Analytical or unresolved,Smart-home classes receive different PoW burdens; distinguish work allocation from finality.,10.3390/buildings12091321,Core
+XB5,Buildings,Not reported,Ethereum and Fabric,Prototype / testbed,Smart-home attribute policies compare Ethereum and Fabric with separate contract implementations.,10.3390/s23167046,Core
+ii0,Industrial IoT,Not reported,Not reported,Dataset experiment,Sensor access / classifier evaluation on IIoT traces.,10.3390/app12094641,Purposive industrial exemplar; non-core
+ii1,Industrial IoT,Not reported,trusted consortium blockchain with Fabric,Server testbed,Four Xeon servers in the dedicated trusted consortium blockchain testbed; peer acknowledgment timed.,10.3390/iot4010002,Purposive industrial exemplar; non-core
+ii2,Industrial IoT,Not reported,"Stake, per authors",System experiment,"Industrial edge / Ethereum. Normal load: 1,200 tx/s and 120 ms.",10.3390/app15126835,Purposive industrial exemplar; non-core
+ii3,Industrial IoT,Not reported,Stellar and Fabric,Testbed,Stellar and Fabric history indexes. Plain vs. encrypted reads: 0.723 vs. 60.235 microseconds.,10.3390/app12147143,Purposive industrial exemplar; non-core
+ii5,Industrial IoT,Not reported,PoAh authentication,MCU testbed,Cortex-M / private ledger. Cryptographic processing on industrial endpoint.,10.3390/app11146376,Purposive industrial exemplar; non-core
+He2,Healthcare,Not reported,Not reported,Analytical or unresolved,Medical image encryption and analysis use a ledger; classification accuracy is not audit latency.,10.3390/app13106108,Core
+He4,Healthcare,Not reported,Tangle messaging,Prototype / testbed,PUF-backed body-area devices and a gateway use Tangle messaging; test device trust separately. PUF key extraction: 78 ms.,10.3390/s24030938,Core
+He7,Healthcare,Not reported,PoW validation,Simulation,Simulation compares socket RPC costs in healthcare; keep modeled costs distinct from bedside timing.,10.3390/s22124346,Core
+He10,Healthcare,Not reported,Not reported,Prototype / testbed,"Prototype medical ledger validates transactions; the authors describe a 10,000-transaction chain.",10.3390/electronics11162560,Core
+XH3,Healthcare,Not reported,Ganache test chain,Simulation,Home isolation monitoring uses Ganache; the authors distinguish simulation from public-chain deployment.,10.3390/jsan13010013,Core
+XH5,Healthcare,Not reported,Raft,Prototype / testbed,"Fabric attributes govern remote patient monitoring; empirical prototype differs from a clinical rollout. 8,000 transactions in test workload.",10.3390/app162010188,Core
+En1,Energy,Not reported,Ethereum,Prototype / testbed,Raspberry Pi trading testbed models five prosumers and five consumers; pricing is a settlement task.,10.3390/s21061985,Core
+En2,Energy,Not reported,Local Ethereum,MCU testbed,ESP32 field I/O and Pi-hosted local Ethereum separate energy sensing from trade execution.,10.3390/en15134862,Core
+En4,Energy,Not reported,Ethereum via oracle,Prototype / testbed,Chainlink connects a microgrid laboratory to Ethereum; oracle trust survives ledger finality.,10.3390/su151713203,Core
+En8,Energy,Not reported,Proof of authority,Prototype / testbed,Real PHEV and home energy management equipment connect matching to power control.,10.3390/en14227484,Core
+En9,Energy,Not reported,Not reported,Simulation,A simulated PV microgrid market evaluates trading outcomes; financial savings are not radio energy.,10.3390/en16237691,Core
+En10,Energy,Not reported,Not reported,Prototype / testbed,LabChain studies participants interacting with a synthetic market; no field-grid guarantee follows.,10.3390/app16020600,Core
+In1,Supply chain,Not reported,"PBFT, per authors",Analytical or unresolved,IoT QR scanning and elliptic-curve authentication associate an item with a transaction.,10.3390/sym14010064,Core
+In2,Supply chain,Not reported,Not reported,Prototype / testbed,Agricultural sensing and TTN feed a multilayer contract design; the radio boundary precedes ledger entry.,10.3390/app16126119,Core
+In5,Supply chain,"Uno: Class 0-like by physical board capacity (2 KiB SRAM, 32 KiB flash); inferred, not reported by authors.",Ethereum / Sawtooth,MCU testbed,Six MCU boards isolate client signing and resource use from public/private infrastructure costs. ESP32 submission: 139 vs. 341 ms.,10.3390/systems10030057,Core
+In6,Supply chain,Not reported,Not reported,Prototype / testbed,Token aggregation and disaggregation represent EPCIS events; readers must preserve event semantics.,10.3390/s23031410,Core
+In8,Supply chain,Not reported,Ethereum,Prototype / testbed,Vehicle unit and Ethereum contracts join mobile logistics with traceability; gas is a chain metric.,10.3390/electronics14234744,Core
+In10,Supply chain,Not reported,"Fabric v2.5, Raft",Prototype / testbed,Edge Merkle aggregation lowers on-chain storage; retaining underlying scans remains necessary.,10.3390/agriculture16101053,Core
+Mo1,Mobility,Not reported,Not reported,Analytical / unresolved,Vehicle entry and movement use layered authorities and PUF authentication.,10.3390/s22145119,Core
+Mo3,Mobility,Not reported,Not reported,Analytical / unresolved,Merkle authorization and zero-knowledge credentials shift enrollment offline; ECU testing is future work.,10.3390/iot7020035,Core
+Mo5,Mobility,Not reported,Not reported,Simulation,Simulated UTXO authentication reports 0.942 ms average overhead; it does not time BFT finality.,10.3390/sym14061230,Core
+Mo6,Mobility,Not reported,Not reported,Analytical / unresolved,Pre-authentication shifts work ahead of vehicle handover; timing depends on valid advance credentials.,10.3390/electronics12010139,Core
+Mo7,Mobility,Not reported,Not reported,Analytical / unresolved,Regional private and consortium chains update pseudonyms through a trusted authority.,10.3390/electronics15071541,Core
+Mo8,Mobility,Not reported,Not reported,Analytical / unresolved,Handover design uses refreshed identities and formal protocol verification; no MCU energy follows.,10.3390/math13071118,Core
+Mo9,Mobility,Not reported,Not reported,Simulation,Hierarchical vehicle authorization evaluates a wireless network model with 802.11 MAC.,10.3390/s22062299,Core
+Mo10,Mobility,Not reported,Not reported,Analytical / unresolved,Cooperative vehicles authenticate peers; identity binding remains separate from message truth.,10.3390/s21041273,Core
