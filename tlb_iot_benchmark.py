@@ -1,47 +1,30 @@
 #!/usr/bin/env python3
+"""TLB-IoT reference encoding and benchmark harness. See the reference specification.
+Signatures share the native cryptography/OpenSSL backend. The legacy Ascon-128a
+encoder is a Python implementation. Radio values are analytical airtime only.
+Run in this directory with dependencies in requirements-benchmark.txt.
 """
-TLB-IoT Reference Protocol Implementation & Empirical Cryptographic Benchmark.
-
-Exercises the wire encodings and selected cryptographic operations described in
-Section 9 ("TLB-IoT: a modular tiered framework") of:
-  "Lightweight Blockchain for Resource-Constrained IoT: A Survey"
-
-Operations benchmarked (with end-to-end cryptographic verification & tamper tests):
-  1. Legacy Ascon-128a AEAD encryption (pre-standard variant) with fixed 16-byte nonce
-     (tenant_id || device_id || key_epoch || seq) and context associated data.
-  2. Domain-separated SHA-256 Merkle tree construction & inclusion-proof verification
-     for m = 17 leaves (d = 5, 200-device building profile) and m = 1,667 leaves
-     (d = 11, 20,000-device profile).
-  3. Classical Ed25519 (RFC 8032, OpenSSL C-backed) endpoint upload & 3-of-4 quorum
-     receipt generation/verification (104 B upload, 401 B / 593 B / 273 B receipts).
-  4. Post-quantum ML-DSA-44 (NIST FIPS 204) endpoint upload & 3-of-4 quorum receipt
-     generation/verification (2,460 B upload, 7,469 B receipt).
-  5. Exact RFC 4944 / IEEE 802.15.4 fragmentation and CC2420 radio airtime model.
-
-Note on measurement boundary:
-  Timings and peak Python heap allocations (tracemalloc) are measured on the host
-  reference CPU (reported in output metadata) to quantify relative cryptographic
-  overhead and verify byte-exact protocol correctness. Radio airtime energy is
-  computed analytically from the exact wire lengths under the RFC 4944 / CC2420
-  profile (V = 3.0 V, R = 250 kb/s, I_tx = 17.4 mA, I_rx = 18.8 mA).
-"""
-
 import csv
 import hashlib
+import json
 import math
 import os
 import platform
+import random
 import statistics
 import struct
+import sys
 import time
-import tracemalloc
+from importlib.metadata import version
+from itertools import count
+from pathlib import Path
 import ascon
+import cryptography
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.backends.openssl.backend import backend
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from dilithium_py.ml_dsa import ML_DSA_44
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA44PrivateKey, MLDSA44PublicKey
 
-# =============================================================================
-# 1. Exact RFC 4944 / IEEE 802.15.4 Framing & Radio Airtime Model (from Sec. 9)
-# =============================================================================
 def packet_frames(app_bytes: int) -> list[int]:
     left = 48 + app_bytes
     if 1 + left <= 81:
@@ -141,7 +124,7 @@ def encode_upload_ed25519(
 
 def encode_upload_mldsa44(
     aead_key: bytes,
-    mldsa_sk: bytes,
+    mldsa_sk: MLDSA44PrivateKey,
     tenant_id: int,
     device_id: int,
     epoch: int,
@@ -152,7 +135,7 @@ def encode_upload_mldsa44(
     ct_and_tag = ascon.encrypt(aead_key, nonce, CONTEXT_AD, payload_16b, variant="Ascon-128a")
     header = struct.pack(">II", device_id, seq)
     sign_input = CONTEXT_AD + header + ct_and_tag
-    sig = ML_DSA_44.sign(mldsa_sk, sign_input)
+    sig = mldsa_sk.sign(sign_input)
     assert len(sig) == 2420
     return header + ct_and_tag + sig  # 8 + 32 + 2420 = 2,460 B
 
@@ -176,12 +159,17 @@ def verify_receipt_ed25519(
     validator_pks: list,
     quorum_q: int,
 ) -> bool:
+    if len(receipt) < 49:
+        return False
     epoch, height, root, bitmap, leaf_idx, leaf_cnt = struct.unpack(">IQ32sBHH", receipt[:49])
     depth = math.ceil(math.log2(leaf_cnt)) if leaf_cnt > 1 else 1
+    if not (0 <= leaf_idx < leaf_cnt and 1 <= quorum_q <= len(validator_pks)) or bitmap >> len(validator_pks):
+        return False
     sig_end = 49 + quorum_q * 64
     sigs = [receipt[49 + i * 64 : 49 + (i + 1) * 64] for i in range(quorum_q)]
     sib_bytes = receipt[sig_end:]
-    assert len(sib_bytes) == depth * 32
+    if len(sib_bytes) != depth * 32:
+        return False
     siblings = [sib_bytes[i * 32 : (i + 1) * 32] for i in range(depth)]
 
     if not verify_merkle_proof(envelope, leaf_idx, siblings, root):
@@ -194,23 +182,28 @@ def verify_receipt_ed25519(
     try:
         for pk_i, sig in zip(signer_indices, sigs):
             validator_pks[pk_i].verify(sig, cert_msg)
-    except Exception:
+    except InvalidSignature:
         return False
     return True
 
 def verify_receipt_mldsa44(
     receipt: bytes,
     envelope: bytes,
-    validator_pks: list[bytes],
+    validator_pks: list[MLDSA44PublicKey],
     quorum_q: int,
 ) -> bool:
+    if len(receipt) < 49:
+        return False
     epoch, height, root, bitmap, leaf_idx, leaf_cnt = struct.unpack(">IQ32sBHH", receipt[:49])
     depth = math.ceil(math.log2(leaf_cnt)) if leaf_cnt > 1 else 1
     sig_len = 2420
+    if not (0 <= leaf_idx < leaf_cnt and 1 <= quorum_q <= len(validator_pks)) or bitmap >> len(validator_pks):
+        return False
     sig_end = 49 + quorum_q * sig_len
     sigs = [receipt[49 + i * sig_len : 49 + (i + 1) * sig_len] for i in range(quorum_q)]
     sib_bytes = receipt[sig_end:]
-    assert len(sib_bytes) == depth * 32
+    if len(sib_bytes) != depth * 32:
+        return False
     siblings = [sib_bytes[i * 32 : (i + 1) * 32] for i in range(depth)]
 
     if not verify_merkle_proof(envelope, leaf_idx, siblings, root):
@@ -220,174 +213,112 @@ def verify_receipt_mldsa44(
     signer_indices = [i for i in range(len(validator_pks)) if (bitmap >> i) & 1]
     if len(signer_indices) != quorum_q:
         return False
-    for pk_i, sig in zip(signer_indices, sigs):
-        if not ML_DSA_44.verify(validator_pks[pk_i], cert_msg, sig):
-            return False
+    try:
+        for pk_i, sig in zip(signer_indices, sigs):
+            validator_pks[pk_i].verify(sig, cert_msg)
+    except InvalidSignature:
+        return False
     return True
 
-# =============================================================================
-# 4. Statistical Benchmark Harness
-# =============================================================================
-def bench(name: str, fn, iterations: int, warmup: int = 10):
-    for _ in range(warmup):
-        fn()
-    tracemalloc.start()
-    fn()
-    _, peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+def binomial_interval(values):
+    """Distribution-free interval for the median of the block medians."""
+    ordered = sorted(values)
+    n = len(ordered)
+    good = [i for i in range(n // 2) if 2 * sum(math.comb(n, j) for j in range(i + 1)) / 2**n <= .05]
+    k = max(good, default=-1) + 1
+    coverage = 1 - 2 * sum(math.comb(n, j) for j in range(k)) / 2**n
+    return ordered[k], ordered[-k-1], coverage
 
-    times_ms = []
-    for _ in range(iterations):
-        t0 = time.perf_counter_ns()
-        fn()
-        t1 = time.perf_counter_ns()
-        times_ms.append((t1 - t0) / 1e6)
-
-    times_ms.sort()
-    n = len(times_ms)
-    q1 = times_ms[int(0.25 * n)]
-    q3 = times_ms[int(0.75 * n)]
-    p95 = times_ms[int(0.95 * n)]
-    p99 = times_ms[min(n - 1, int(0.99 * n))]
-    return {
-        "operation": name,
-        "iterations": iterations,
-        "median_ms": round(statistics.median(times_ms), 4),
-        "mean_ms": round(statistics.mean(times_ms), 4),
-        "sd_ms": round(statistics.stdev(times_ms), 4),
-        "iqr_ms": round(q3 - q1, 4),
-        "p95_ms": round(p95, 4),
-        "p99_ms": round(p99, 4),
-        "peak_heap_kib": round(peak_bytes / 1024.0, 2),
-    }
+def fixtures():
+    symmetric_key = os.urandom(16)
+    device = Ed25519PrivateKey.generate()
+    pq_device = MLDSA44PrivateKey.generate()
+    keys = [Ed25519PrivateKey.generate() for _ in range(4)]
+    pq_keys = [MLDSA44PrivateKey.generate() for _ in range(4)]
+    pub, pq_pub = [[sk.public_key() for sk in group] for group in (keys,pq_keys)]
+    payload = struct.pack('>Qd', 1797000000, 23.45)
+    sequence = count(1)
+    def upload(explicit=False, pq=False):
+        seq = next(sequence)
+        if pq:
+            return encode_upload_mldsa44(symmetric_key,pq_device,1,17,1,seq,payload)
+        return encode_upload_ed25519(symmetric_key,device,1,17,1,seq,payload,explicit)
+    u0,u1,uq = upload(), upload(True), upload(pq=True)
+    for obj, key, size, shift in [(u0,device.public_key(),64,0),(u1,device.public_key(),64,16),(uq,pq_device.public_key(),2420,0)]:
+        header,ct,signature = obj[:8],obj[8+shift:-size],obj[-size:]
+        msg = CONTEXT_AD+header+ct
+        key.verify(signature,msg)
+        try:
+            key.verify(bytes([signature[0]^1])+signature[1:],msg)
+        except InvalidSignature:
+            pass
+        else:
+            raise AssertionError('Corrupted origin signature accepted')
+        device_id, seq = struct.unpack('>II',header)
+        nonce = struct.pack('>IIII',1,device_id,1,seq)
+        if shift:
+            assert obj[8:24] == nonce
+        assert ascon.decrypt(symmetric_key,nonce,CONTEXT_AD,ct,variant='Ascon-128a') == payload
+    def receipt(n, signers):
+        root,tree = build_merkle_tree([u0]+[os.urandom(104) for _ in range(n-1)])
+        cert = CERT_DOMAIN+struct.pack('>IQH32s',1,4200,n,root)
+        sigs = [s.sign(cert) for s in signers]
+        return encode_receipt(1,4200,root,2**len(sigs)-1,0,n,sigs,merkle_proof(tree,0))
+    objs = [receipt(17,keys[:1]),receipt(17,keys[:3]),receipt(1667,keys[:3]),receipt(17,pq_keys[:3])]
+    def check(i, obj):
+        if i==3:
+            return verify_receipt_mldsa44(obj,u0,pq_pub,3)
+        return verify_receipt_ed25519(obj,u0,pub,1 if i==0 else 3)
+    for i,obj in enumerate(objs):
+        assert check(i,obj)
+        for j in (12,49,len(obj)-1):
+            altered = bytearray(obj); altered[j] ^= 1
+            assert not check(i,bytes(altered))
+    wire = [u0,u1,objs[0],objs[1],objs[2],uq,objs[3]]
+    assert list(map(len,wire)) == [104,120,273,401,593,2460,7469]
+    return [upload, lambda:upload(True),lambda:check(0,objs[0]),lambda:check(1,objs[1]),lambda:check(2,objs[2]),lambda:upload(pq=True),lambda:check(3,objs[3])]
 
 def main():
-    aead_key = os.urandom(16)
-    payload_16b = struct.pack(">IIQd", 101, 42, 1797000000, 23.45)[:16]
-
-    # Keys
-    dev_ed_sk = Ed25519PrivateKey.generate()
-    val_ed_sks = [Ed25519PrivateKey.generate() for _ in range(4)]
-    val_ed_pks = [s.public_key() for s in val_ed_sks]
-
-    dev_pq_pk, dev_pq_sk = ML_DSA_44.keygen()
-    val_pq_pairs = [ML_DSA_44.keygen() for _ in range(4)]
-    val_pq_pks = [p[0] for p in val_pq_pairs]
-    val_pq_sks = [p[1] for p in val_pq_pairs]
-
-    # Exact Wire-Format Verification (matching the Section 9 budget byte-for-byte)
-    up_ed_104 = encode_upload_ed25519(aead_key, dev_ed_sk, 1, 17, 1, 1001, payload_16b, explicit_nonce=False)
-    up_ed_120 = encode_upload_ed25519(aead_key, dev_ed_sk, 1, 17, 1, 1001, payload_16b, explicit_nonce=True)
-    up_pq_2460 = encode_upload_mldsa44(aead_key, dev_pq_sk, 1, 17, 1, 1001, payload_16b)
-    assert len(up_ed_104) == 104, len(up_ed_104)
-    assert len(up_ed_120) == 120, len(up_ed_120)
-    assert len(up_pq_2460) == 2460, len(up_pq_2460)
-
-    # Build Merkle trees (m=17, d=5 and m=1667, d=11)
-    leaves_17 = [up_ed_104] + [os.urandom(104) for _ in range(16)]
-    root_17, levels_17 = build_merkle_tree(leaves_17)
-    sibs_17 = merkle_proof(levels_17, 0)
-    assert len(sibs_17) == 5
-
-    leaves_1667 = [up_ed_104] + [os.urandom(104) for _ in range(1666)]
-    root_1667, levels_1667 = build_merkle_tree(leaves_1667)
-    sibs_1667 = merkle_proof(levels_1667, 0)
-    assert len(sibs_1667) == 11
-
-    cert_msg_17 = CERT_DOMAIN + struct.pack(">IQH32s", 1, 4200, 17, root_17)
-    cert_msg_1667 = CERT_DOMAIN + struct.pack(">IQH32s", 1, 4200, 1667, root_1667)
-
-    ed_sigs_17_q3 = [val_ed_sks[i].sign(cert_msg_17) for i in range(3)]
-    ed_sigs_1667_q3 = [val_ed_sks[i].sign(cert_msg_1667) for i in range(3)]
-    pq_sigs_17_q3 = [ML_DSA_44.sign(val_pq_sks[i], cert_msg_17) for i in range(3)]
-
-    rcpt_central_273 = encode_receipt(1, 4200, root_17, 0b0001, 0, 17, [ed_sigs_17_q3[0]], sibs_17)
-    rcpt_ed_401 = encode_receipt(1, 4200, root_17, 0b0111, 0, 17, ed_sigs_17_q3, sibs_17)
-    rcpt_ed_593 = encode_receipt(1, 4200, root_1667, 0b0111, 0, 1667, ed_sigs_1667_q3, sibs_1667)
-    rcpt_pq_7469 = encode_receipt(1, 4200, root_17, 0b0111, 0, 17, pq_sigs_17_q3, sibs_17)
-
-    assert len(rcpt_central_273) == 273
-    assert len(rcpt_ed_401) == 401
-    assert len(rcpt_ed_593) == 593
-    assert len(rcpt_pq_7469) == 7469
-
-    # Functional & Tamper-Detection Assertions
-    assert verify_receipt_ed25519(rcpt_central_273, up_ed_104, val_ed_pks, 1)
-    assert verify_receipt_ed25519(rcpt_ed_401, up_ed_104, val_ed_pks, 3)
-    assert verify_receipt_ed25519(rcpt_ed_593, up_ed_104, val_ed_pks, 3)
-    assert verify_receipt_mldsa44(rcpt_pq_7469, up_ed_104, val_pq_pks, 3)
-
-    tampered = bytearray(rcpt_ed_401)
-    tampered[-1] ^= 0x01
-    assert not verify_receipt_ed25519(bytes(tampered), up_ed_104, val_ed_pks, 3)
-
-    print("ALL 7 WIRE-FORMAT LENGTH ASSERTIONS & CRYPTOGRAPHIC TAMPER TESTS PASSED.")
-    print(f"Host: {platform.processor() or platform.machine()} | Python {platform.python_version()}")
-
-    # Run Statistical Benchmarks
-    results = []
-    # Classical (1,000 iterations)
-    r = bench("Endpoint upload: Ascon-128a + Ed25519 (104 B)",
-              lambda: encode_upload_ed25519(aead_key, dev_ed_sk, 1, 17, 1, 1001, payload_16b, False), 1000)
-    f, ab, ej = radio_cost(104, 17.4)
-    r.update({"wire_bytes": 104, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    r = bench("Endpoint upload: Ascon-128a + Ed25519 explicit nonce (120 B)",
-              lambda: encode_upload_ed25519(aead_key, dev_ed_sk, 1, 17, 1, 1001, payload_16b, True), 1000)
-    f, ab, ej = radio_cost(120, 17.4)
-    r.update({"wire_bytes": 120, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    r = bench("Receipt verify: Central signed log, 1x Ed25519 + d=5 Merkle (273 B)",
-              lambda: verify_receipt_ed25519(rcpt_central_273, up_ed_104, val_ed_pks, 1), 1000)
-    f, ab, ej = radio_cost(273, 18.8)
-    r.update({"wire_bytes": 273, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    r = bench("Receipt verify: Classical 3-of-4 Ed25519 + d=5 Merkle (401 B)",
-              lambda: verify_receipt_ed25519(rcpt_ed_401, up_ed_104, val_ed_pks, 3), 1000)
-    f, ab, ej = radio_cost(401, 18.8)
-    r.update({"wire_bytes": 401, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    r = bench("Receipt verify: Classical 3-of-4 Ed25519 + d=11 Merkle (593 B)",
-              lambda: verify_receipt_ed25519(rcpt_ed_593, up_ed_104, val_ed_pks, 3), 1000)
-    f, ab, ej = radio_cost(593, 18.8)
-    r.update({"wire_bytes": 593, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    # Post-Quantum ML-DSA-44 (100 iterations, pure-Python NIST FIPS 204 reference implementation)
-    r = bench("Endpoint upload: Ascon-128a + ML-DSA-44 (2,460 B)",
-              lambda: encode_upload_mldsa44(aead_key, dev_pq_sk, 1, 17, 1, 1001, payload_16b), 100, warmup=5)
-    f, ab, ej = radio_cost(2460, 17.4)
-    r.update({"wire_bytes": 2460, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    r = bench("Receipt verify: PQ 3-of-4 ML-DSA-44 + d=5 Merkle (7,469 B)",
-              lambda: verify_receipt_mldsa44(rcpt_pq_7469, up_ed_104, val_pq_pks, 3), 100, warmup=5)
-    f, ab, ej = radio_cost(7469, 18.8)
-    r.update({"wire_bytes": 7469, "frames_802154": f, "air_bytes": ab, "radio_energy_uj": ej})
-    results.append(r)
-
-    out_csv = os.environ.get("TLB_RESULTS", "tlb_iot_benchmark_results.csv")
-    fieldnames = [
-        "operation", "wire_bytes", "frames_802154", "air_bytes", "radio_energy_uj",
-        "iterations", "median_ms", "mean_ms", "sd_ms", "iqr_ms", "p95_ms", "p99_ms", "peak_heap_kib"
-    ]
-    with open(out_csv, "w", newline="", encoding="utf-8") as f_out:
-        w = csv.DictWriter(f_out, fieldnames=fieldnames)
-        w.writeheader()
-        for row in results:
-            w.writerow(row)
-
-    print("\n=== BENCHMARK RESULTS ===")
-    for row in results:
-        print(
-            f"{row['operation']:65s} | {row['wire_bytes']:5d} B | {row['frames_802154']:3d} fr | "
-            f"{row['radio_energy_uj']:7.1f} uJ | med={row['median_ms']:7.4f} ms | "
-            f"p95={row['p95_ms']:7.4f} ms | heap={row['peak_heap_kib']:6.2f} KiB"
-        )
-
-if __name__ == "__main__":
+    out = Path(os.environ.get('TLB_OUT','.')); out.mkdir(exist_ok=True,parents=True)
+    loops, blocks, warmup = 25, 41, 25
+    seed = 20261212
+    names = ['Ascon-128a + Ed25519 upload, derived nonce','Ascon-128a + Ed25519 upload, explicit nonce','Signed-log receipt, depth 5','Ed25519 quorum receipt, depth 5','Ed25519 quorum receipt, depth 11','Ascon-128a + ML-DSA-44 upload','ML-DSA-44 quorum receipt, depth 5']
+    wire = [104,120,273,401,593,2460,7469]
+    ops = fixtures()
+    affinity = sorted(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else []
+    if affinity: os.sched_setaffinity(0,{affinity[0]})
+    for op in ops:
+        for _ in range(warmup): op()
+    rng=random.Random(seed); rounds=list(range(len(ops))); samples=[[] for op in ops]
+    for b in range(blocks):
+        rng.shuffle(rounds)
+        for i in rounds:
+            times=[]
+            for _ in range(loops):
+                t0=time.perf_counter_ns(); result=ops[i](); elapsed=time.perf_counter_ns()-t0
+                assert result
+                times.append(elapsed)
+            samples[i].append(times)
+    def write_csv(name,rows):
+        with (out/name).open('w',newline='',encoding='utf-8') as f:
+            writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    rows=[];raw=[]
+    for i,name in enumerate(names):
+        batches=samples[i]
+        medians=[statistics.median(lst)/1e6 for lst in batches]
+        lo,hi,coverage=binomial_interval(medians)
+        individual=sorted(v/1e6 for block in batches for v in block)
+        model=radio_cost(wire[i],17.4 if i in (0,1,5) else 18.8)
+        rows.append(dict(operation=name, wire_bytes=wire[i], frames_802154=model[0], air_bytes=model[1],radio_energy_uj=model[2], blocks=blocks, calls_per_block=loops, iterations=blocks*loops, median_ms=statistics.median(medians), ci95_low_ms=lo, ci95_high_ms=hi, p95_ms=individual[math.ceil(.95*len(individual))-1]))
+        for j,block in enumerate(batches,1):
+            raw.append({'operation':name,'block':j,'durations_ns':' '.join(map(str,block))})
+    write_csv('tlb_iot_benchmark_results.csv',rows);write_csv('tlb_iot_timing_samples.csv',raw)
+    info=Path('/proc/cpuinfo').read_text() if Path('/proc/cpuinfo').exists() else ''
+    fields=dict(line.split(':',1) for line in info.split('\n\n')[0].splitlines() if ':' in line)
+    fields={k.strip():v.strip() for k,v in fields.items()}
+    env=dict(cpu=fields.get('model name',platform.processor()),architecture=platform.machine(),os=platform.freedesktop_os_release().get('PRETTY_NAME') if hasattr(platform,'freedesktop_os_release') else platform.system(),kernel=platform.release(),python=platform.python_version(),implementation=platform.python_implementation(),cryptography=cryptography.__version__,openssl=backend.openssl_version_text(),ascon=version('ascon'),aead='pre-standard Ascon-128a; SP 800-232 conformance untested',affinity=affinity[:1],seed=seed,blocks=blocks,calls_per_block=loops,warmups_per_operation=warmup,interval_coverage=coverage,clock='perf_counter_ns',tamper='origin signature, certificate root, validator signature, Merkle sibling',all_seven_wire_lengths=True)
+    (out/'benchmark_environment.json').write_text(json.dumps(env,indent=2)+'\n')
+    print(json.dumps(env));print('Seven length assertions, upload round trips and all mutation checks passed.')
+    for row in rows: print(row['wire_bytes'],round(row['median_ms'],5),round(row['ci95_low_ms'],5),round(row['ci95_high_ms'],5))
+if __name__=='__main__':
     main()

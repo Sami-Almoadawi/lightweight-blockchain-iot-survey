@@ -1,8 +1,8 @@
-operation,wire_bytes,frames_802154,air_bytes,radio_energy_uj,iterations,median_ms,mean_ms,sd_ms,iqr_ms,p95_ms,p99_ms,peak_heap_kib
-Endpoint upload: Ascon-128a + Ed25519 (104 B),104,3,323,539.5,1000,0.2895,0.3288,0.1322,0.1518,0.4204,0.496,1.03
-Endpoint upload: Ascon-128a + Ed25519 explicit nonce (120 B),120,3,339,566.3,1000,0.2663,0.3187,0.2056,0.1357,0.4209,0.5064,1.03
-"Receipt verify: Central signed log, 1x Ed25519 + d=5 Merkle (273 B)",273,5,606,1093.7,1000,0.1079,0.1138,0.0342,0.001,0.1276,0.2048,1.07
-Receipt verify: Classical 3-of-4 Ed25519 + d=5 Merkle (401 B),401,7,848,1530.5,1000,0.3173,0.33,0.0335,0.0151,0.3875,0.4709,1.26
-Receipt verify: Classical 3-of-4 Ed25519 + d=11 Merkle (593 B),593,9,1154,2082.7,1000,0.3306,0.386,0.1642,0.086,0.5973,0.8198,1.92
-"Endpoint upload: Ascon-128a + ML-DSA-44 (2,460 B)",2460,39,4851,8103.1,100,23.3676,29.1844,17.4032,21.3565,74.7829,85.5084,783.55
-"Receipt verify: PQ 3-of-4 ML-DSA-44 + d=5 Merkle (7,469 B)",7469,117,14586,26324.8,100,16.0064,16.0806,0.375,0.4121,17.0739,17.51,397.15
+operation,wire_bytes,frames_802154,air_bytes,radio_energy_uj,blocks,calls_per_block,iterations,median_ms,ci95_low_ms,ci95_high_ms,p95_ms
+"Ascon-128a + Ed25519 upload, derived nonce",104,3,323,539.5,41,25,1025,0.3305,0.323908,0.33568,0.497804
+"Ascon-128a + Ed25519 upload, explicit nonce",120,3,339,566.3,41,25,1025,0.324709,0.318689,0.334608,0.501491
+"Signed-log receipt, depth 5",273,5,606,1093.7,41,25,1025,0.125145,0.124073,0.126778,0.23961
+"Ed25519 quorum receipt, depth 5",401,7,848,1530.5,41,25,1025,0.379642,0.376737,0.386325,0.574178
+"Ed25519 quorum receipt, depth 11",593,9,1154,2082.7,41,25,1025,0.378962,0.376447,0.385234,0.561375
+Ascon-128a + ML-DSA-44 upload,2460,39,4851,8103.1,41,25,1025,0.938853,0.919818,0.952538,2.217144
+"ML-DSA-44 quorum receipt, depth 5",7469,117,14586,26324.8,41,25,1025,0.418827,0.414408,0.428284,0.635914

@@ -1,118 +1,128 @@
 ﻿key,previous_number,final_number,metadata_change
-christ,1,1,Same work and source link; IEEE formatting
-home,3,2,Same work and source link; IEEE formatting
-prisma,4,3,Same work and source link; IEEE formatting
-stef,5,4,Same work and source link; IEEE formatting
-mer,7,5,Same work and source link; IEEE formatting
-jusak,23,6,Same work and source link; IEEE formatting
-iddo,8,7,Same work and source link; IEEE formatting
-r7228,11,8,Same work and source link; IEEE formatting
-bitcoin,2,9,Same work and source link; IEEE formatting
-fabricpaper,10,10,Same work and source link; IEEE formatting
-fabric,9,11,Same work and source link; IEEE formatting
-security,13,12,Same work and source link; IEEE formatting
-sal,15,13,Same work and source link; IEEE formatting
-wang,18,14,Same work and source link; IEEE formatting
-lao,19,15,Same work and source link; IEEE formatting
-khan,21,16,Same work and source link; IEEE formatting
-kareem,22,17,Same work and source link; IEEE formatting
-chacko,14,18,Same work and source link; IEEE formatting
-sah,16,19,Same work and source link; IEEE formatting
-apps,17,20,Same work and source link; IEEE formatting
-roma,20,21,Same work and source link; IEEE formatting
-kose,24,22,Same work and source link; IEEE formatting
-lsb,6,23,Same work and source link; IEEE formatting
-bubbles,26,24,Same work and source link; IEEE formatting
-scaling,12,25,Same work and source link; IEEE formatting
-elastico,27,26,Same work and source link; IEEE formatting
-omni,28,27,Same work and source link; IEEE formatting
-popov,29,28,Same work and source link; IEEE formatting
-tangle,30,29,Same work and source link; IEEE formatting
-iota,31,30,Same work and source link; IEEE formatting
-In5,32,31,Same work and source link; IEEE formatting
-danzi,25,32,Same work and source link; IEEE formatting
-fly,47,33,Same work and source link; IEEE formatting
-optimal,49,34,Same work and source link; IEEE formatting
-bano,41,35,Same work and source link; IEEE formatting
-poet,51,36,Same work and source link; IEEE formatting
-credit,52,37,Same work and source link; IEEE formatting
-gasper,53,38,Same work and source link; IEEE formatting
-dpos,54,39,Same work and source link; IEEE formatting
-poah,40,40,Same work and source link; IEEE formatting
-nar,55,41,Same work and source link; IEEE formatting
-bull,56,42,Same work and source link; IEEE formatting
-ouro,33,43,Same work and source link; IEEE formatting
-merge,57,44,Same work and source link; IEEE formatting
-pbft,36,45,Same work and source link; IEEE formatting
-hot,37,46,Same work and source link; IEEE formatting
-tend,38,47,Same work and source link; IEEE formatting
-raft,39,48,Same work and source link; IEEE formatting
-energy,35,49,Same work and source link; IEEE formatting
-mergepaper,34,50,Same work and source link; IEEE formatting
-He8,58,51,Same work and source link; IEEE formatting
-ipfs,42,52,Same work and source link; IEEE formatting
-shaf,43,53,Same work and source link; IEEE formatting
-nipo,59,54,Same work and source link; IEEE formatting
-light,60,55,Same work and source link; IEEE formatting
-ascon,44,56,Same work and source link; IEEE formatting
-sec1,61,57,Same work and source link; IEEE formatting
-r8032,62,58,Same work and source link; IEEE formatting
-f203,63,59,Same work and source link; IEEE formatting
-f204,45,60,Same work and source link; IEEE formatting
-rp,64,61,Same work and source link; IEEE formatting
-bos,65,62,Same work and source link; IEEE formatting
-pqm,66,63,Same work and source link; IEEE formatting
-f205,67,64,Same work and source link; IEEE formatting
-f206,68,65,Same work and source link; IEEE formatting
-Bu2,69,66,Same work and source link; IEEE formatting
-Bu5,70,67,Same work and source link; IEEE formatting
-Bu8,71,68,Same work and source link; IEEE formatting
-XB1,72,69,Same work and source link; IEEE formatting
-XB2,73,70,Same work and source link; IEEE formatting
-XB4,74,71,Same work and source link; IEEE formatting
-XB5,75,72,Same work and source link; IEEE formatting
-In1,76,73,Same work and source link; IEEE formatting
-In2,77,74,Same work and source link; IEEE formatting
-In6,78,75,Same work and source link; IEEE formatting
-In8,79,76,Same work and source link; IEEE formatting
-In10,80,77,Same work and source link; IEEE formatting
-In4,81,78,Same work and source link; IEEE formatting
-He2,82,79,Same work and source link; IEEE formatting
-He4,83,80,Same work and source link; IEEE formatting
-He7,84,81,Same work and source link; IEEE formatting
-He10,85,82,Same work and source link; IEEE formatting
-XH3,86,83,Same work and source link; IEEE formatting
-XH5,87,84,Same work and source link; IEEE formatting
-He6,88,85,Same work and source link; IEEE formatting
-En1,89,86,Same work and source link; IEEE formatting
-En2,90,87,Same work and source link; IEEE formatting
-En4,91,88,Same work and source link; IEEE formatting
-En8,92,89,Same work and source link; IEEE formatting
-En9,93,90,Same work and source link; IEEE formatting
-En10,94,91,Same work and source link; IEEE formatting
-ii0,95,92,Same work and source link; IEEE formatting
-ii1,96,93,Same work and source link; IEEE formatting
-ii2,97,94,Same work and source link; IEEE formatting
-ii3,98,95,Same work and source link; IEEE formatting
-ii5,99,96,Same work and source link; IEEE formatting
-medrec,46,97,Same work and source link; IEEE formatting
-Mo1,100,98,Same work and source link; IEEE formatting
-Mo3,101,99,Same work and source link; IEEE formatting
-Mo6,102,100,Same work and source link; IEEE formatting
-Mo7,103,101,Same work and source link; IEEE formatting
-Mo8,104,102,Same work and source link; IEEE formatting
-Mo9,105,103,Same work and source link; IEEE formatting
-Mo10,106,104,Same work and source link; IEEE formatting
-Mo5,107,105,Same work and source link; IEEE formatting
-Bu3,108,106,Same work and source link; IEEE formatting
-Bu4,109,107,Same work and source link; IEEE formatting
-Bu6,110,108,Same work and source link; IEEE formatting
-Bu9,111,109,Same work and source link; IEEE formatting
-Bu10,112,110,Same work and source link; IEEE formatting
-r4944,113,111,Same work and source link; IEEE formatting
-ti,114,112,Same work and source link; IEEE formatting
-mcu,115,113,Same work and source link; IEEE formatting
-gdpr,48,114,Same work and source link; IEEE formatting
-edpb,117,115,Same work and source link; IEEE formatting
-ir,116,116,Same work and source link; IEEE formatting
-redact,50,117,Same work and source link; IEEE formatting
+christ,1,1,Retained work and metadata
+home,2,2,Retained work and metadata
+prisma,3,3,Retained work and metadata
+stef,4,4,Retained work and metadata
+mer,5,5,Retained work and metadata
+jusak,6,6,Retained work and metadata
+iddo,7,7,Retained work and metadata
+r7228,8,8,Retained work and metadata
+bitcoin,9,9,Retained work and metadata
+fabricpaper,10,10,Retained work and metadata
+fabric,11,11,Tagged v3.0.0 documentation with access date
+scaling,25,12,Retained work and metadata
+security,12,13,Retained work and metadata
+sal,13,14,Retained work and metadata
+wang,14,15,Retained work and metadata
+lao,15,16,Retained work and metadata
+khan,16,17,Retained work and metadata
+chacko,18,18,Preserved complete fourth-author byline Manoj T
+sah,19,19,Retained work and metadata
+apps,20,20,Retained work and metadata
+roma,21,21,Retained work and metadata
+kareem,17,22,Retained work and metadata
+ali,,23,Restored survey; DOI verified against registry
+xiao,,24,Restored survey; DOI verified against registry
+dai,,25,Restored survey; DOI verified against registry
+reyna,,26,Restored survey; DOI verified against registry
+fern,,27,Restored survey; DOI verified against registry
+pan,,28,Restored survey; DOI verified against registry
+kose,22,29,Retained work and metadata
+lsb,23,30,Retained work and metadata
+bubbles,24,31,Retained work and metadata
+elastico,26,32,Retained work and metadata
+omni,27,33,Retained work and metadata
+lightning,,34,Added primary work; DOI verified against registry
+popov,28,35,Version 1.3 PDF verified by title page
+tangle,29,36,Corrected Müller
+iota,30,37,Retained work and metadata
+In5,31,38,Retained work and metadata
+danzi,32,39,Corrected Kalør and Stefanović
+fly,33,40,Corrected Bünz
+optimal,34,41,Retained work and metadata
+bano,35,42,Retained work and metadata
+poet,36,43,Versioned documentation with access date
+credit,37,44,Verified publisher DOI
+gasper,38,45,Retained work and metadata
+dpos,39,46,Verified publisher DOI
+poah,40,47,Retained work and metadata
+nar,41,48,Retained work and metadata
+bull,42,49,Replaced preprint with ACM CCS proceedings
+pbft,45,50,Retained work and metadata
+hot,46,51,Retained work and metadata
+ouro,43,52,Retained work and metadata
+merge,44,53,Retained work and metadata
+poacomp,,54,Added primary work; DOI verified against registry
+tend,47,55,Retained work and metadata
+raft,48,56,Retained work and metadata
+energy,49,57,Retained work and metadata
+mergepaper,50,58,Retained work and metadata
+He8,51,59,Retained work and metadata
+ipfs,52,60,Retained work and metadata
+shaf,53,61,Retained work and metadata
+nipo,54,62,"Confirmed conference DOI, pages and volume"
+light,55,63,Replaced preprint with FC proceedings
+ascon,56,64,Retained work and metadata
+sec1,57,65,Retained work and metadata
+r8032,58,66,Retained work and metadata
+f203,59,67,Retained work and metadata
+f204,60,68,Retained work and metadata
+rp,61,69,Retained work and metadata
+bos,62,70,Replaced preprint with AFRICACRYPT proceedings
+pqm,63,71,Retained work and metadata
+f205,64,72,Retained work and metadata
+f206,65,73,Retained work and metadata
+dull,,74,Added primary work; DOI verified against registry
+edm,,75,Added primary work; DOI verified against registry
+Bu2,66,76,Retained work and metadata
+Bu5,67,77,Retained work and metadata
+Bu8,68,78,Retained work and metadata
+XB1,69,79,"Engineering Proceedings volume, issue, article number"
+XB2,70,80,Retained work and metadata
+XB4,71,81,Retained work and metadata
+XB5,72,82,Retained work and metadata
+In1,73,83,Retained work and metadata
+In2,74,84,Retained work and metadata
+In6,75,85,Retained work and metadata
+In8,76,86,Retained work and metadata
+In10,77,87,Retained work and metadata
+In4,78,88,Retained work and metadata
+He2,79,89,Retained work and metadata
+He4,80,90,Retained work and metadata
+He7,81,91,Retained work and metadata
+He10,82,92,Retained work and metadata
+XH3,83,93,Retained work and metadata
+XH5,84,94,Retained work and metadata
+He6,85,95,Preserved complete second-author byline Malarkodi B
+En1,86,96,Retained work and metadata
+En2,87,97,Retained work and metadata
+En4,88,98,Retained work and metadata
+En8,89,99,Retained work and metadata
+En9,90,100,Retained work and metadata
+En10,91,101,Retained work and metadata
+ii0,92,102,Retained work and metadata
+ii1,93,103,Retained work and metadata
+ii2,94,104,Retained work and metadata
+ii3,95,105,Retained work and metadata
+ii5,96,106,Retained work and metadata
+medrec,97,107,Retained work and metadata
+Mo1,98,108,Retained work and metadata
+Mo3,99,109,Retained work and metadata
+Mo6,100,110,Retained work and metadata
+Mo7,101,111,Retained work and metadata
+Mo8,102,112,Retained work and metadata
+Mo9,103,113,Retained work and metadata
+Mo10,104,114,Retained work and metadata
+Mo5,105,115,Retained work and metadata
+Bu3,106,116,Retained work and metadata
+Bu4,107,117,Retained work and metadata
+Bu6,108,118,Retained work and metadata
+Bu9,109,119,Retained work and metadata
+Bu10,110,120,Retained work and metadata
+r4944,111,121,Retained work and metadata
+ti,112,122,Dated access; SWRS041C data sheet
+mcu,113,123,Dated access; device product documentation
+gdpr,114,124,Retained work and metadata
+edpb,115,125,Retained work and metadata
+ir,116,126,Retained work and metadata
+redact,117,127,Retained work and metadata
