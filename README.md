@@ -1,6 +1,6 @@
-# Lightweight Blockchain for Resource-Constrained IoT: A Survey
+# Lightweight Blockchain for Resource-Constrained IoT: A Survey of Endpoint Verification, Trust Assumptions, and Post-Quantum Resource Costs
 
-**Authors:** Abdullah Alanazi, Ahmad Silmi Alofi, Hassan Hashem, Ahmed Aljohani, and [Sami Al-moadawi](https://www.google.com/search?q=https%3A%2F%2Forcid.org%2F0009-0001-9039-663X)  
+**Authors:** Abdullah Alanazi, Ahmad Silmi Alofi, Hassan Hashem, Ahmed Aljohani, and [Sami Al-moadawi](https://orcid.org/0009-0001-9039-663X)  
 **Affiliation:** Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia  
 **Repository:** https://github.com/Sami-Almoadawi/lightweight-blockchain-iot-survey
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-This repository provides the complete reproducible artifacts, PRISMA 2020 search and screening records, primary-study extraction registers, vector figures, LaTeX manuscript sources, and the **TLB-IoT** reference encoding and host-benchmark harness accompanying our systematic survey *Lightweight Blockchain for Resource-Constrained IoT: A Survey*.
+This repository provides the complete reproducible artifacts, PRISMA 2020 search and screening records, primary-study extraction registers, vector figures, LaTeX manuscript sources, and the **TLB-IoT** reference encoding and host-benchmark harness accompanying our systematic survey *Lightweight Blockchain for Resource-Constrained IoT: A Survey of Endpoint Verification, Trust Assumptions, and Post-Quantum Resource Costs*.
 
 ### Systematic Review Summary (PRISMA 2020)
 
@@ -40,7 +40,7 @@ Host measurements were executed on one logical CPU of an **AMD EPYC 7763** (Debi
 - **Benchmark Harness & Analytical Verification:** `tlb_iot_benchmark.py`, `tlb_iot_benchmark_results.csv`, `tlb_iot_timing_samples.csv`, `benchmark_environment.json`, `requirements-benchmark.txt`, `calculations.py`, `figure_math.py`
 - **Vector Figures:** `generate_figures.py`, `figures/` (TikZ `.tex` and vector `.svg` masters for Figs. 1–7)
 - **Manuscript Sources:** `main.tex`, `references.bib`, `references.tex`, `glossary_defs.tex`, and modular section/appendix `.tex` files (11 sections, 3 appendices, 7 figures, 22 tables, 127 references)
-- **Detailed Reproduction Notes:** [Verification\_and\_reproduction.md](https://www.google.com/search?q=Verification_and_reproduction.md)
+- **Detailed Reproduction Notes:** [`Verification_and_reproduction.md`](Verification_and_reproduction.md)
 
 ---
 
@@ -77,7 +77,7 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 
 ```bibtex
 @article{alanazi2026lightweight,
-  title   = {Lightweight Blockchain for Resource-Constrained IoT: A Survey},
+  title   = {Lightweight Blockchain for Resource-Constrained IoT: A Survey of Endpoint Verification, Trust Assumptions, and Post-Quantum Resource Costs},
   author  = {Alanazi, Abdullah and Alofi, Ahmad Silmi and Hashem, Hassan and Aljohani, Ahmed and Al-moadawi, Sami},
   year    = {2026},
   note    = {Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia},
@@ -87,4 +87,4 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 
 ## License
 
-Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [LICENSE](https://www.google.com/search?q=LICENSE) for details.
+Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [`LICENSE`](LICENSE) for details.

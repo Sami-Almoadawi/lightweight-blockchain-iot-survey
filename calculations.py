@@ -46,3 +46,23 @@ if __name__=='__main__':
     remaining = 10 * 1024 - with_pending
     assert (ipv6_datagram, reassembly_subtotal, with_pending, remaining) == (449, 703, 735, 9505)
     print("IPv6 datagram, two frame buffers plus datagram, pending digest subtotal, remaining SRAM:", ipv6_datagram, reassembly_subtotal, with_pending, remaining)
+
+    # Aggregate radio capacity at N = 20,000 devices (1 reading/min, depth-11 classical receipt)
+    rate_hz = 20000 / 60.0
+    upload_air = cost(104, 17.4)[1]
+    receipt_d11_air = cost(593, 18.8)[1]
+    per_reading_air = upload_air + receipt_d11_air
+    agg_bps = rate_hz * per_reading_air * 8
+    chan_equiv = agg_bps / 250000.0
+    assert per_reading_air == 1477
+    assert round(agg_bps / 1e6, 2) == 3.94
+    assert round(chan_equiv, 2) == 15.75 and ceil(chan_equiv) == 16
+    print(f"Aggregate radio (20k devices): {per_reading_air} air B/reading, {agg_bps/1e6:.2f} Mbps, {chan_equiv:.2f} channels (min {ceil(chan_equiv)}).")
+
+    # Packet-loss sensitivity P(complete) = (1 - p)^F without retransmission
+    for p, exp_c, exp_pq in [(0.01, 93.21, 30.85), (0.02, 86.81, 9.41), (0.05, 69.83, 0.25), (0.10, 47.83, 0.00044)]:
+        pc = ((1 - p) ** 7) * 100
+        ppq = ((1 - p) ** 117) * 100
+        assert round(pc, 2) == exp_c
+        assert round(ppq, 5 if p == 0.10 else 2) == exp_pq
+    print("Packet-loss sensitivity (7 vs 117 frames) reconciles.")

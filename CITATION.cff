@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this survey, extraction register, or benchmark harness, please cite it as below."
-title: "Lightweight Blockchain for Resource-Constrained IoT: A Survey"
+title: "Lightweight Blockchain for Resource-Constrained IoT: A Survey of Endpoint Verification, Trust Assumptions, and Post-Quantum Resource Costs"
 type: software
 date-released: 2026-12-11
 url: "https://github.com/Sami-Almoadawi/lightweight-blockchain-iot-survey"
