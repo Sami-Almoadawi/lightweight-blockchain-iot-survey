@@ -4,7 +4,7 @@
 
 Compile `main.tex` with pdfLaTeX until cross-references stabilize (normally three runs). The source includes 11 numbered sections, three appendices, a linked glossary, 7 figures, 22 tables and 127 numbered references. Each bibliography key identifies the same work in references.tex, references.bib, source_register.csv and reference_changes.csv. The reference_changes.csv register maps revision (4) to the current edition.
 
-The PRISMA inputs and 41 core study identities remain fixed. The 30 study rows in Tables 15–19 include 25 core designs and five external industrial exemplars. Table 20 adds the eight core Mobility studies. The complete core register is extraction.csv. Run `python calculations.py` for the flow, year strata, wire budgets and IPv6 reassembly accounting.
+The PRISMA inputs and 41 core study identities remain fixed. The 30 study rows in Tables 16–20 include 25 core designs and five external industrial exemplars. Table 21 adds the eight core Mobility studies. The complete core register is extraction.csv. Run `python calculations.py` for the flow, year strata, wire budgets and IPv6 reassembly accounting.
 
 ## Host benchmarking
 

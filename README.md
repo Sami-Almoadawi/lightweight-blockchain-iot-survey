@@ -1,6 +1,6 @@
 # Lightweight Blockchain for Resource-Constrained IoT: A Survey
 
-**Authors:** Abdullah Alanazi, Ahmad Silmi Alofi, Hassan Hashem, Ahmed Aljohani, and [Sami Al-moadawi](https://orcid.org/0009-0001-9039-663X)  
+**Authors:** Abdullah Alanazi, Ahmad Silmi Alofi, Hassan Hashem, Ahmed Aljohani, and [Sami Al-moadawi](https://www.google.com/search?q=https%3A%2F%2Forcid.org%2F0009-0001-9039-663X)  
 **Affiliation:** Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia  
 **Repository:** https://github.com/Sami-Almoadawi/lightweight-blockchain-iot-survey
 
@@ -18,7 +18,7 @@ This repository provides the complete reproducible artifacts, PRISMA 2020 search
 | Records removed before screening | 9,905 | 8,835 duplicates (8,458 DOI + 377 title), 13 date, 136 non-English, 921 ineligible type |
 | Records screened (title/abstract) | 14,309 | Independent validation: κ = 0.97 (*N* = 11,000); κ = 0.91 (*N* = 8,000) |
 | Full-text reports assessed | 3,093 | 0 unretrieved; 3,052 excluded at full text |
-| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 15–19 map 30 designs; Table 20 maps 8 Mobility studies) |
+| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 16–20 map 30 designs; Table 21 maps 8 Mobility studies) |
 
 ### TLB-IoT Worked Budget & Host Timing Highlights
 
@@ -40,7 +40,7 @@ Host measurements were executed on one logical CPU of an **AMD EPYC 7763** (Debi
 - **Benchmark Harness & Analytical Verification:** `tlb_iot_benchmark.py`, `tlb_iot_benchmark_results.csv`, `tlb_iot_timing_samples.csv`, `benchmark_environment.json`, `requirements-benchmark.txt`, `calculations.py`, `figure_math.py`
 - **Vector Figures:** `generate_figures.py`, `figures/` (TikZ `.tex` and vector `.svg` masters for Figs. 1–7)
 - **Manuscript Sources:** `main.tex`, `references.bib`, `references.tex`, `glossary_defs.tex`, and modular section/appendix `.tex` files (11 sections, 3 appendices, 7 figures, 22 tables, 127 references)
-- **Detailed Reproduction Notes:** [`Verification_and_reproduction.md`](Verification_and_reproduction.md)
+- **Detailed Reproduction Notes:** [Verification\_and\_reproduction.md](https://www.google.com/search?q=Verification_and_reproduction.md)
 
 ---
 
@@ -87,4 +87,4 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 
 ## License
 
-Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [`LICENSE`](LICENSE) for details.
+Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [LICENSE](https://www.google.com/search?q=LICENSE) for details.
