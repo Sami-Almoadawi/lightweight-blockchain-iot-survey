@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this survey, extraction register, or benchmark harness, please cite it as below."
+title: "Lightweight Blockchain for Resource-Constrained IoT: A Survey"
+type: software
+date-released: 2026-12-11
+url: "https://github.com/Sami-Almoadawi/lightweight-blockchain-iot-survey"
+repository-code: "https://github.com/Sami-Almoadawi/lightweight-blockchain-iot-survey"
+license: MIT
+authors:
+  - family-names: "Alanazi"
+    given-names: "Abdullah"
+    affiliation: "Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia"
+  - family-names: "Alofi"
+    given-names: "Ahmad Silmi"
+    affiliation: "Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia"
+  - family-names: "Hashem"
+    given-names: "Hassan"
+    affiliation: "Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia"
+  - family-names: "Aljohani"
+    given-names: "Ahmed"
+    affiliation: "Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia"
+  - family-names: "Al-moadawi"
+    given-names: "Sami"
+    orcid: "https://orcid.org/0009-0001-9039-663X"
+    affiliation: "Department of Information Systems (Big Data Analytics), Taibah University, Madinah, Saudi Arabia"

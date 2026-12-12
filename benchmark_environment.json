@@ -1,0 +1,23 @@
+{
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "architecture": "x86_64",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "implementation": "CPython",
+  "cryptography": "50.0.0",
+  "openssl": "OpenSSL 4.0.1 9 Jun 2026",
+  "ascon": "0.0.9",
+  "aead": "pre-standard Ascon-128a; SP 800-232 conformance untested",
+  "affinity": [
+    0
+  ],
+  "seed": 20261212,
+  "blocks": 41,
+  "calls_per_block": 25,
+  "warmups_per_operation": 25,
+  "interval_coverage": 0.9724668441704125,
+  "clock": "perf_counter_ns",
+  "tamper": "origin signature, certificate root, validator signature, Merkle sibling",
+  "all_seven_wire_lengths": true
+}

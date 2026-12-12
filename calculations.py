@@ -39,3 +39,10 @@ if __name__=='__main__':
     assert sum(int(row['coded_core']) for row in annual) == 41
     assert 10890 / 11000 == .99 and 7760 / 8000 == .97
     print("Search arithmetic, annual strata and raw agreements reconcile.")
+
+    ipv6_datagram = 48 + 401
+    reassembly_subtotal = 2 * 127 + ipv6_datagram
+    with_pending = reassembly_subtotal + 32
+    remaining = 10 * 1024 - with_pending
+    assert (ipv6_datagram, reassembly_subtotal, with_pending, remaining) == (449, 703, 735, 9505)
+    print("IPv6 datagram, two frame buffers plus datagram, pending digest subtotal, remaining SRAM:", ipv6_datagram, reassembly_subtotal, with_pending, remaining)
