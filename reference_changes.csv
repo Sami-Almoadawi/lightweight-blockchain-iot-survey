@@ -1,128 +1,128 @@
 ﻿key,previous_number,final_number,metadata_change
 christ,1,1,Retained work and metadata
 home,2,2,Retained work and metadata
-prisma,3,3,Retained work and metadata
-stef,4,4,Retained work and metadata
-mer,5,5,Retained work and metadata
-jusak,6,6,Retained work and metadata
-iddo,7,7,Retained work and metadata
-r7228,8,8,Retained work and metadata
-bitcoin,9,9,Retained work and metadata
-fabricpaper,10,10,Retained work and metadata
-fabric,11,11,Tagged v3.0.0 documentation with access date
-scaling,25,12,Retained work and metadata
-security,12,13,Retained work and metadata
-sal,13,14,Retained work and metadata
-wang,14,15,Retained work and metadata
-lao,15,16,Retained work and metadata
-khan,16,17,Retained work and metadata
-chacko,18,18,Preserved complete fourth-author byline Manoj T
-sah,19,19,Retained work and metadata
-apps,20,20,Retained work and metadata
-roma,21,21,Retained work and metadata
-kareem,17,22,Retained work and metadata
-ali,,23,Restored survey; DOI verified against registry
-xiao,,24,Restored survey; DOI verified against registry
-dai,,25,Restored survey; DOI verified against registry
-reyna,,26,Restored survey; DOI verified against registry
-fern,,27,Restored survey; DOI verified against registry
-pan,,28,Restored survey; DOI verified against registry
-kose,22,29,Retained work and metadata
-lsb,23,30,Retained work and metadata
-bubbles,24,31,Retained work and metadata
-elastico,26,32,Retained work and metadata
-omni,27,33,Retained work and metadata
-lightning,,34,Added primary work; DOI verified against registry
-popov,28,35,Version 1.3 PDF verified by title page
-tangle,29,36,Corrected Müller
-iota,30,37,Retained work and metadata
-In5,31,38,Retained work and metadata
-danzi,32,39,Corrected Kalør and Stefanović
-fly,33,40,Corrected Bünz
-optimal,34,41,Retained work and metadata
-bano,35,42,Retained work and metadata
-poet,36,43,Versioned documentation with access date
-credit,37,44,Verified publisher DOI
-gasper,38,45,Retained work and metadata
-dpos,39,46,Verified publisher DOI
-poah,40,47,Retained work and metadata
-nar,41,48,Retained work and metadata
-bull,42,49,Replaced preprint with ACM CCS proceedings
-pbft,45,50,Retained work and metadata
-hot,46,51,Retained work and metadata
-ouro,43,52,Retained work and metadata
-merge,44,53,Retained work and metadata
-poacomp,,54,Added primary work; DOI verified against registry
-tend,47,55,Retained work and metadata
-raft,48,56,Retained work and metadata
-energy,49,57,Retained work and metadata
-mergepaper,50,58,Retained work and metadata
-He8,51,59,Retained work and metadata
-ipfs,52,60,Retained work and metadata
-shaf,53,61,Retained work and metadata
-nipo,54,62,"Confirmed conference DOI, pages and volume"
-light,55,63,Replaced preprint with FC proceedings
-ascon,56,64,Retained work and metadata
-sec1,57,65,Retained work and metadata
-r8032,58,66,Retained work and metadata
-f203,59,67,Retained work and metadata
-f204,60,68,Retained work and metadata
-rp,61,69,Retained work and metadata
-bos,62,70,Replaced preprint with AFRICACRYPT proceedings
-pqm,63,71,Retained work and metadata
-f205,64,72,Retained work and metadata
-f206,65,73,Retained work and metadata
-dull,,74,Added primary work; DOI verified against registry
-edm,,75,Added primary work; DOI verified against registry
-Bu2,66,76,Retained work and metadata
-Bu5,67,77,Retained work and metadata
-Bu8,68,78,Retained work and metadata
-XB1,69,79,"Engineering Proceedings volume, issue, article number"
-XB2,70,80,Retained work and metadata
-XB4,71,81,Retained work and metadata
-XB5,72,82,Retained work and metadata
-In1,73,83,Retained work and metadata
-In2,74,84,Retained work and metadata
-In6,75,85,Retained work and metadata
-In8,76,86,Retained work and metadata
-In10,77,87,Retained work and metadata
-In4,78,88,Retained work and metadata
-He2,79,89,Retained work and metadata
-He4,80,90,Retained work and metadata
-He7,81,91,Retained work and metadata
-He10,82,92,Retained work and metadata
-XH3,83,93,Retained work and metadata
-XH5,84,94,Retained work and metadata
-He6,85,95,Preserved complete second-author byline Malarkodi B
-En1,86,96,Retained work and metadata
-En2,87,97,Retained work and metadata
-En4,88,98,Retained work and metadata
-En8,89,99,Retained work and metadata
-En9,90,100,Retained work and metadata
-En10,91,101,Retained work and metadata
-ii0,92,102,Retained work and metadata
-ii1,93,103,Retained work and metadata
-ii2,94,104,Retained work and metadata
-ii3,95,105,Retained work and metadata
-ii5,96,106,Retained work and metadata
-medrec,97,107,Retained work and metadata
-Mo1,98,108,Retained work and metadata
-Mo3,99,109,Retained work and metadata
-Mo6,100,110,Retained work and metadata
-Mo7,101,111,Retained work and metadata
-Mo8,102,112,Retained work and metadata
-Mo9,103,113,Retained work and metadata
-Mo10,104,114,Retained work and metadata
-Mo5,105,115,Retained work and metadata
-Bu3,106,116,Retained work and metadata
-Bu4,107,117,Retained work and metadata
-Bu6,108,118,Retained work and metadata
-Bu9,109,119,Retained work and metadata
-Bu10,110,120,Retained work and metadata
-r4944,111,121,Retained work and metadata
-ti,112,122,Dated access; SWRS041C data sheet
-mcu,113,123,Dated access; device product documentation
-gdpr,114,124,Retained work and metadata
-edpb,115,125,Retained work and metadata
-ir,116,126,Retained work and metadata
-redact,117,127,Retained work and metadata
+r7228,8,3,Retained work and metadata; renumbered by first citation
+bitcoin,9,4,Retained work and metadata; renumbered by first citation
+scaling,12,5,Retained work and metadata; renumbered by first citation
+fabricpaper,10,6,Retained work and metadata; renumbered by first citation
+ir,126,7,Retained work and metadata; renumbered by first citation
+r8032,66,8,Retained work and metadata; renumbered by first citation
+f204,68,9,Retained work and metadata; renumbered by first citation
+stef,4,10,Retained work and metadata; renumbered by first citation
+mer,5,11,Retained work and metadata; renumbered by first citation
+sal,14,12,Retained work and metadata; renumbered by first citation
+khan,17,13,Retained work and metadata; renumbered by first citation
+chacko,18,14,Preserved complete fourth-author byline Manoj T
+sah,19,15,Retained work and metadata; renumbered by first citation
+jusak,6,16,Retained work and metadata; renumbered by first citation
+prisma,3,17,Retained work and metadata; renumbered by first citation
+iddo,7,18,Retained work and metadata; renumbered by first citation
+fabric,11,19,Tagged v3.0.0 documentation with access date
+security,13,20,Retained work and metadata; renumbered by first citation
+wang,15,21,Retained work and metadata; renumbered by first citation
+lao,16,22,Retained work and metadata; renumbered by first citation
+apps,20,23,Retained work and metadata; renumbered by first citation
+roma,21,24,Retained work and metadata; renumbered by first citation
+kareem,22,25,Retained work and metadata; renumbered by first citation
+fern,27,26,Restored survey; DOI verified against registry
+pan,28,27,Restored survey; DOI verified against registry
+reyna,26,28,Restored survey; DOI verified against registry
+ali,23,29,Restored survey; DOI verified against registry
+dai,25,30,Restored survey; DOI verified against registry
+xiao,24,31,Restored survey; DOI verified against registry
+kose,29,32,Retained work and metadata; renumbered by first citation
+lsb,30,33,Retained work and metadata; renumbered by first citation
+bubbles,31,34,Retained work and metadata; renumbered by first citation
+elastico,32,35,Retained work and metadata; renumbered by first citation
+omni,33,36,Retained work and metadata; renumbered by first citation
+lightning,34,37,Added primary work; DOI verified against registry
+popov,35,38,Version 1.3 PDF verified by title page
+tangle,36,39,Corrected Müller
+iota,37,40,Retained work and metadata; renumbered by first citation
+In5,38,41,Retained work and metadata; renumbered by first citation
+danzi,39,42,Corrected Kalør and Stefanović
+fly,40,43,Corrected Bünz
+optimal,41,44,Retained work and metadata; renumbered by first citation
+ouro,52,45,Retained work and metadata; renumbered by first citation
+gasper,45,46,Retained work and metadata; renumbered by first citation
+merge,53,47,Retained work and metadata; renumbered by first citation
+dpos,46,48,Verified publisher DOI
+poacomp,54,49,Added primary work; DOI verified against registry
+pbft,50,50,Retained work and metadata
+hot,51,51,Retained work and metadata
+tend,55,52,Retained work and metadata; renumbered by first citation
+raft,56,53,Retained work and metadata; renumbered by first citation
+poah,47,54,Retained work and metadata; renumbered by first citation
+nar,48,55,Retained work and metadata; renumbered by first citation
+bull,49,56,Replaced preprint with ACM CCS proceedings
+bano,42,57,Retained work and metadata; renumbered by first citation
+poet,43,58,Versioned documentation with access date
+credit,44,59,Verified publisher DOI
+He4,90,60,Retained work and metadata; renumbered by first citation
+ii5,106,61,Retained work and metadata; renumbered by first citation
+energy,57,62,Retained work and metadata; renumbered by first citation
+mergepaper,58,63,Retained work and metadata; renumbered by first citation
+He8,59,64,Retained work and metadata; renumbered by first citation
+ipfs,60,65,Retained work and metadata; renumbered by first citation
+shaf,61,66,Retained work and metadata; renumbered by first citation
+nipo,62,67,"Confirmed conference DOI, pages and volume"
+light,63,68,Replaced preprint with FC proceedings
+ascon,64,69,Retained work and metadata; renumbered by first citation
+sec1,65,70,Retained work and metadata; renumbered by first citation
+f203,67,71,Retained work and metadata; renumbered by first citation
+rp,69,72,Retained work and metadata; renumbered by first citation
+bos,70,73,Replaced preprint with AFRICACRYPT proceedings
+pqm,71,74,Retained work and metadata; renumbered by first citation
+f205,72,75,Retained work and metadata; renumbered by first citation
+f206,73,76,Retained work and metadata; renumbered by first citation
+dull,74,77,Added primary work; DOI verified against registry
+edm,75,78,Added primary work; DOI verified against registry
+Bu2,76,79,Retained work and metadata; renumbered by first citation
+Bu5,77,80,Retained work and metadata; renumbered by first citation
+Bu8,78,81,Retained work and metadata; renumbered by first citation
+XB1,79,82,"Engineering Proceedings volume, issue, article number"
+XB2,80,83,Retained work and metadata; renumbered by first citation
+XB4,81,84,Retained work and metadata; renumbered by first citation
+XB5,82,85,Retained work and metadata; renumbered by first citation
+In1,83,86,Retained work and metadata; renumbered by first citation
+In2,84,87,Retained work and metadata; renumbered by first citation
+In6,85,88,Retained work and metadata; renumbered by first citation
+In8,86,89,Retained work and metadata; renumbered by first citation
+In10,87,90,Retained work and metadata; renumbered by first citation
+In4,88,91,Retained work and metadata; renumbered by first citation
+He2,89,92,Retained work and metadata; renumbered by first citation
+He7,91,93,Retained work and metadata; renumbered by first citation
+He10,92,94,Retained work and metadata; renumbered by first citation
+XH3,93,95,Retained work and metadata; renumbered by first citation
+XH5,94,96,Retained work and metadata; renumbered by first citation
+He6,95,97,Preserved complete second-author byline Malarkodi B
+En1,96,98,Retained work and metadata; renumbered by first citation
+En2,97,99,Retained work and metadata; renumbered by first citation
+En4,98,100,Retained work and metadata; renumbered by first citation
+En8,99,101,Retained work and metadata; renumbered by first citation
+En9,100,102,Retained work and metadata; renumbered by first citation
+En10,101,103,Retained work and metadata; renumbered by first citation
+ii0,102,104,Retained work and metadata; renumbered by first citation
+ii1,103,105,Retained work and metadata; renumbered by first citation
+ii2,104,106,Retained work and metadata; renumbered by first citation
+ii3,105,107,Retained work and metadata; renumbered by first citation
+medrec,107,108,Retained work and metadata; renumbered by first citation
+Mo1,108,109,Retained work and metadata; renumbered by first citation
+Mo3,109,110,Retained work and metadata; renumbered by first citation
+Mo6,110,111,Retained work and metadata; renumbered by first citation
+Mo7,111,112,Retained work and metadata; renumbered by first citation
+Mo8,112,113,Retained work and metadata; renumbered by first citation
+Mo9,113,114,Retained work and metadata; renumbered by first citation
+Mo10,114,115,Retained work and metadata; renumbered by first citation
+Mo5,115,116,Retained work and metadata; renumbered by first citation
+Bu3,116,117,Retained work and metadata; renumbered by first citation
+Bu4,117,118,Retained work and metadata; renumbered by first citation
+Bu6,118,119,Retained work and metadata; renumbered by first citation
+Bu9,119,120,Retained work and metadata; renumbered by first citation
+Bu10,120,121,Retained work and metadata; renumbered by first citation
+r4944,121,122,Retained work and metadata; renumbered by first citation
+ti,122,123,Dated access; SWRS041C data sheet
+mcu,123,124,Dated access; device product documentation
+gdpr,124,125,Retained work and metadata; renumbered by first citation
+edpb,125,126,Retained work and metadata; renumbered by first citation
+redact,127,127,Retained work and metadata

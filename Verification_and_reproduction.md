@@ -23,3 +23,9 @@ The supplied Word edition already contains all 38 linked Study entries. If a lat
 - `tlb_iot_benchmark.py --self-test` executes all 7 wire-length checks plus 6 Appendix A boundary tests (`m=0` empty-block rejection, `m=1` singleton `d=0` 241 B receipt, `m=17` last-leaf proof, explicit-nonce tamper rejection under origin signature, full ML-DSA-44 origin-to-receipt vector, and stateful stale-epoch/rollback rejection) without overwriting the published AMD EPYC 7763 timing CSVs.
 - `calculations.py` additionally verifies the 38-row `domain_evidence.csv` (33 core + 5 industrial), 200-device weighted mean downlink (`819.52` vs. `848` on-air B), and separate 4-tenant root alternatives (`337 B` at N=200; `529 B` / `14.464` channel equivalents at N=20,000).
 - `SHA256SUMS.txt` provides per-file SHA-256 digests for all release artifacts.
+
+## Final-7 Verification Updates
+
+- `calculations.py` asserts exact 1-to-1 alignment of all 127 keys in `source_register.csv` and `reference_changes.csv` against the compiled bibliography (`ir=7`, `f204=9`, `In5=41`, `edm=78`, `Bu5=80`), plus the `597 B` (9 frames) vs. `604/605 B` shared-root threshold and `655.80` air B within-tenant weighted mean.
+- `tlb_iot_benchmark.py --self-test` verifies two-level shared-root receipts (`597 B` with empty tenant slot), unauthorized future epochs, conflicting same-height roots, checkpoint restart restoration, and dual-quorum epoch handover.
+- Published timing CSVs (`tlb_iot_benchmark_results.csv`, `tlb_iot_timing_samples.csv`, `benchmark_environment.json`) preserve the original Final-5 AMD EPYC 7763 run prior to the Final-6 explicit-nonce signature-input update; rerun `python3 tlb_iot_benchmark.py` on OpenSSL 4.0.1 to regenerate timings for the updated explicit-nonce path.

@@ -19,7 +19,7 @@ def cost(message,current):
     frames=frame_sizes(message)
     return len(frames),sum(frames),3*current/1000*8*sum(frames)/250000*1e6
 if __name__=='__main__':
-    for m,i in [(241,18.8),(273,18.8),(104,17.4),(120,17.4),(2460,17.4),(337,18.8),(369,18.8),(401,18.8),(529,18.8),(593,18.8),(7260,18.8),(7469,18.8)]:
+    for m,i in [(241,18.8),(273,18.8),(104,17.4),(120,17.4),(2460,17.4),(305,18.8),(337,18.8),(369,18.8),(401,18.8),(529,18.8),(593,18.8),(597,18.8),(604,18.8),(605,18.8),(7260,18.8),(7469,18.8)]:
         print(m,cost(m,i))
     import csv
     from pathlib import Path
@@ -38,41 +38,59 @@ if __name__=='__main__':
     assert len(dom_rows) == 38
     assert sum(1 for r in dom_rows if r['stratum'] == 'Core') == 33
     assert sum(1 for r in dom_rows if r['stratum'] != 'Core') == 5
+    # Verify 127-entry reference register alignment (source_register.csv & reference_changes.csv)
+    sr = records('source_register.csv')
+    rc = records('reference_changes.csv')
+    assert len(sr) == 127 and len(rc) == 127
+    sr_map = {r['key']: int(r['final_reference']) for r in sr}
+    rc_map = {r['key']: int(r['final_number']) for r in rc}
+    assert sr_map == rc_map and sorted(sr_map.values()) == list(range(1, 128))
+    assert (sr_map['ir'], sr_map['f204'], sr_map['In5'], sr_map['edm'], sr_map['Bu5']) == (7, 9, 41, 78, 80)
     annual = records('year_distribution.csv')
     assert sum(int(row['screened']) for row in annual) == 14309
     assert sum(int(row['coded_core']) for row in annual) == 41
     assert 10890 / 11000 == .99 and 7760 / 8000 == .97
-    print("Search arithmetic, annual strata, 38-row domain evidence, and raw agreements reconcile.")
+    print("Search arithmetic, 127-entry reference registers, 38-row domain evidence, and raw agreements reconcile.")
 
     ipv6_datagram = 48 + 401
     reassembly_subtotal = 2 * 127 + ipv6_datagram
     with_pending = reassembly_subtotal + 32
     remaining = 10 * 1024 - with_pending
     assert (ipv6_datagram, reassembly_subtotal, with_pending, remaining) == (449, 703, 735, 9505)
-    print("IPv6 datagram, two frame buffers plus datagram, pending digest subtotal, remaining SRAM:", ipv6_datagram, reassembly_subtotal, with_pending, remaining)
+    print("IPv6 datagram, two frame buffers plus datagram, narrow pending-digest subtotal, remaining SRAM:", ipv6_datagram, reassembly_subtotal, with_pending, remaining)
 
     # Singleton block receipt (m = 1, d = 0)
     assert cost(241, 18.8)[:2] == (4, 517)
 
-    # Typical vs. ceiling 200-device blocks (8 blocks of 17 leaves + 4 blocks of 16 leaves per minute)
+    # Typical vs. ceiling 200-device pooled blocks (8 blocks of 17 leaves + 4 blocks of 16 leaves per minute)
     f17, air17, _ = cost(401, 18.8)
     f16, air16, _ = cost(369, 18.8)
     weighted_downlink_air = (8 * 17 * air17 + 4 * 16 * air16) / 200.0
     assert (f17, air17, f16, air16) == (7, 848, 6, 759)
     assert round(weighted_downlink_air, 2) == 819.52
-    print(f"200-device blocks: 17-leaf ceiling={air17} B, 16-leaf={air16} B, weighted mean={weighted_downlink_air:.2f} air B/reading.")
+    print(f"200-device pooled blocks: 17-leaf ceiling={air17} B, 16-leaf={air16} B, weighted mean={weighted_downlink_air:.2f} air B/reading.")
 
-    # Separate per-tenant roots (4 equal tenants) vs. pooled single-root certificate
-    f_t200, air_t200, _ = cost(337, 18.8)   # N=200 -> 50/tenant -> ceil(50*5/60)=5 leaves (d=3) -> 337 B
-    f_t20k, air_t20k, _ = cost(529, 18.8)   # N=20,000 -> 5,000/tenant -> ceil(5000*5/60)=417 leaves (d=9) -> 529 B
+    # Separate per-tenant roots (4 equal tenants) + within-tenant even-spacing comparison
+    f_t4, air_t4, _ = cost(305, 18.8)       # 4 tenant-local leaves (d=2) -> 305 B, 5 frames, 638 air B
+    f_t200, air_t200, _ = cost(337, 18.8)   # 5 tenant-local leaves (d=3) -> 337 B, 6 frames, 727 air B
+    f_t20k, air_t20k, _ = cost(529, 18.8)   # 417 tenant-local leaves (d=9) -> 529 B, 8 frames, 1,033 air B
+    assert (f_t4, air_t4) == (5, 638)
     assert (f_t200, air_t200) == (6, 727)
     assert (f_t20k, air_t20k) == (8, 1033)
+    tenant_weighted = (10 * 4 * air_t4 + 2 * 5 * air_t200) / 50.0
+    assert round(tenant_weighted, 2) == 655.80
     upload_air = cost(104, 17.4)[1]
     rate_hz = 20000 / 60.0
     sep_per_reading = upload_air + air_t20k
     sep_chan_equiv = (rate_hz * sep_per_reading * 8) / 250000.0
     assert sep_per_reading == 1356 and round(sep_chan_equiv, 3) == 14.464 and ceil(sep_chan_equiv) == 15
-    print(f"Separate 4-tenant roots: N=200 -> 337 B ({f_t200}f); N=20k -> 529 B ({f_t20k}f, {air_t20k} air B down, {sep_chan_equiv:.3f} ch equiv).")
+    print(f"Separate 4-tenant roots: N=200 weighted={tenant_weighted:.2f} air B; N=20k -> 529 B ({f_t20k}f, {sep_chan_equiv:.3f} ch equiv).")
+
+    # Two-level shared-root receipt size threshold (9-frame ceiling = 604 B; 597 B stays in 9 frames; 605 B -> 10 frames)
+    assert cost(597, 18.8)[:2] == (9, 1158)
+    assert cost(604, 18.8)[:2] == (9, 1165)
+    assert cost(605, 18.8)[:2] == (10, 1223)
+    print("Shared-root 2-level receipt: 597 B fits in 9 frames (1,158 air B; 9-frame ceiling = 604 B; 605 B -> 10 frames).")
 
     # Pooled aggregate radio capacity at N = 20,000 devices (1 reading/min, depth-11 classical receipt)
     receipt_d11_air = cost(593, 18.8)[1]

@@ -89,7 +89,7 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 
 Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [`LICENSE`](LICENSE) for details.
 
-## Release Verification (Final-6)
+## Release Verification (Final-7)
 
 - Run `python3 calculations.py` to verify all PRISMA counts, 38-row `domain_evidence.csv`, typical vs. ceiling block averages (`819.52` vs. `848` on-air B), separate 4-tenant root budgets (`337 B` / `529 B` / `14.464` ch equiv), aggregate 20,000-device radio load (`15.75` ch equiv), and packet-loss sensitivity.
 - Run `python3 tlb_iot_benchmark.py --self-test` to verify all 7 wire-length assertions, explicit-nonce origin signature coverage, singleton `m=1 (d=0, 241 B)` proof, empty-block rejection, non-power-of-two last-leaf proof, full ML-DSA-44 origin-to-receipt vector, and stateful stale-epoch/rollback rejection without overwriting the published AMD EPYC 7763 timing CSVs.
