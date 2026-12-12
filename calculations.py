@@ -46,6 +46,12 @@ if __name__=='__main__':
     rc_map = {r['key']: int(r['final_number']) for r in rc}
     assert sr_map == rc_map and sorted(sr_map.values()) == list(range(1, 128))
     assert (sr_map['ir'], sr_map['f204'], sr_map['In5'], sr_map['edm'], sr_map['Bu5']) == (7, 9, 41, 78, 80)
+    aux_path = base / 'main.aux'
+    if aux_path.exists():
+        import re as _re
+        aux_map = {k: int(v) for k, v in _re.findall(r'\\bibcite\{([^}]+)\}\{(\d+)\}', aux_path.read_text(encoding='utf-8'))}
+        assert len(aux_map) == 127 and aux_map == sr_map
+        print("Compiled main.aux matches all 127 keys in source_register.csv and reference_changes.csv.")
     annual = records('year_distribution.csv')
     assert sum(int(row['screened']) for row in annual) == 14309
     assert sum(int(row['coded_core']) for row in annual) == 41
@@ -87,10 +93,15 @@ if __name__=='__main__':
     print(f"Separate 4-tenant roots: N=200 weighted={tenant_weighted:.2f} air B; N=20k -> 529 B ({f_t20k}f, {sep_chan_equiv:.3f} ch equiv).")
 
     # Two-level shared-root receipt size threshold (9-frame ceiling = 604 B; 597 B stays in 9 frames; 605 B -> 10 frames)
+    assert cost(373, 18.8)[:2] == (6, 763) and cost(405, 18.8)[:2] == (7, 852)
+    shared_small_weighted = (40 * 763 + 10 * 852) / 50.0
+    assert round(shared_small_weighted, 2) == 780.80
     assert cost(597, 18.8)[:2] == (9, 1158)
     assert cost(604, 18.8)[:2] == (9, 1165)
     assert cost(605, 18.8)[:2] == (10, 1223)
-    print("Shared-root 2-level receipt: 597 B fits in 9 frames (1,158 air B; 9-frame ceiling = 604 B; 605 B -> 10 frames).")
+    shared_20k_chan = (rate_hz * (upload_air + 1158) * 8) / 250000.0
+    assert round(shared_20k_chan, 4) == 15.7973
+    print(f"Shared-root 2-level receipt: N=200 weighted={shared_small_weighted:.2f} air B; N=20k 597 B (9f, 1,158 air B, {shared_20k_chan:.4f} ch equiv).")
 
     # Pooled aggregate radio capacity at N = 20,000 devices (1 reading/min, depth-11 classical receipt)
     receipt_d11_air = cost(593, 18.8)[1]

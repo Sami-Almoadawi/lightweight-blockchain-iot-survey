@@ -62,6 +62,7 @@ NODE_PREFIX = b"\x01TLB-NODE\x00"
 PAD_LEAF = hashlib.sha256(b"\x02TLB-PAD\x00").digest()
 EMPTY_TENANT_PREFIX = b"\x03TLB-EMPTY-TENANT\x00"
 SUPER_NODE_PREFIX = b"\x04TLB-SUPER\x00"
+TENANT_SLOT_PREFIX = b"\x05TLB-TENANT-SLOT\x00"
 
 def hash_leaf(envelope: bytes) -> bytes:
     return hashlib.sha256(LEAF_PREFIX + envelope).digest()
@@ -69,20 +70,31 @@ def hash_leaf(envelope: bytes) -> bytes:
 def hash_node(left: bytes, right: bytes) -> bytes:
     return hashlib.sha256(NODE_PREFIX + left + right).digest()
 
-def empty_tenant_root(tenant_id: int) -> bytes:
+def empty_tenant_root(tenant_slot: int) -> bytes:
     """Deterministic placeholder root for an empty tenant (m_t = 0) in a 4-slot super-tree."""
-    return hashlib.sha256(EMPTY_TENANT_PREFIX + struct.pack(">H", tenant_id)).digest()
+    return hashlib.sha256(EMPTY_TENANT_PREFIX + struct.pack(">H", tenant_slot)).digest()
+
+def tenant_slot_leaf(tenant_slot: int, tenant_leaf_count: int, tenant_root: bytes) -> bytes:
+    """Commit (tenant_slot, tenant_leaf_count, tenant_root) together so the upper super-root
+    independently authenticates each tenant's exact slot and leaf count with zero extra wire bytes.
+    """
+    return hashlib.sha256(TENANT_SLOT_PREFIX + struct.pack(">HH", tenant_slot, tenant_leaf_count) + tenant_root).digest()
 
 def hash_super_node(left: bytes, right: bytes) -> bytes:
     return hashlib.sha256(SUPER_NODE_PREFIX + left + right).digest()
 
-def build_super_tree(tenant_roots: list[bytes]) -> tuple[bytes, list[list[bytes]]]:
-    """Fixed 4-tenant top tree (depth 2) over ordered tenant roots."""
-    if len(tenant_roots) != 4:
-        raise ValueError("Building super-tree requires exactly 4 ordered tenant roots")
-    lvl1 = [hash_super_node(tenant_roots[0], tenant_roots[1]), hash_super_node(tenant_roots[2], tenant_roots[3])]
+def build_super_tree(tenant_entries: list[tuple[int, int, bytes]]) -> tuple[bytes, list[list[bytes]]]:
+    """Fixed 4-tenant top tree (depth 2) over authenticated (slot, leaf_count, tenant_root) leaves."""
+    if len(tenant_entries) != 4:
+        raise ValueError("Building super-tree requires exactly 4 ordered tenant entries")
+    slot_leaves = []
+    for expected_slot, (slot, m_t, t_root) in enumerate(tenant_entries):
+        if slot != expected_slot:
+            raise ValueError("Tenant entries must be ordered by slot 0..3")
+        slot_leaves.append(tenant_slot_leaf(slot, m_t, t_root))
+    lvl1 = [hash_super_node(slot_leaves[0], slot_leaves[1]), hash_super_node(slot_leaves[2], slot_leaves[3])]
     root = hash_super_node(lvl1[0], lvl1[1])
-    return root, [tenant_roots, lvl1, [root]]
+    return root, [slot_leaves, lvl1, [root]]
 
 def super_proof(super_levels: list[list[bytes]], tenant_slot: int) -> list[bytes]:
     if not (0 <= tenant_slot < 4):
@@ -231,7 +243,10 @@ def encode_shared_root_receipt(
 ) -> bytes:
     """Two-level shared-root receipt: 53 B header (49 B base + 2 B tenant_slot + 2 B tenant_leaf_count)
     + q*64 B validator signatures + d_local*32 B local siblings + 2*32 B super-tree siblings.
-    At d_local=9 (N=20,000, 417 leaves/tenant), total = 53 + 192 + 288 + 64 = 597 B (<= 604 B -> 9 frames).
+    Each super-tree leaf commits (tenant_slot, tenant_leaf_count, tenant_root), authenticating
+    the local count without adding wire bytes. At d_local=9 (N=20,000, 417 leaves/tenant),
+    total = 53 + 192 + 288 + 64 = 597 B (<= 604 B -> 9 frames).
+    Note: Shared-root freshness/state tracking is maintained separately from the flat receipt guard.
     """
     hdr = struct.pack(
         ">IQ32sBHHHH",
@@ -270,12 +285,13 @@ def verify_shared_root_receipt_ed25519(
     top_sibs = [sib_bytes[(d_local + i) * 32 : (d_local + i + 1) * 32] for i in range(2)]
 
     # 1. Reconstruct tenant-local root
-    cur = hash_leaf(envelope)
+    local_root = hash_leaf(envelope)
     idx = t_idx
     for sib in local_sibs:
-        cur = hash_node(cur, sib) if idx % 2 == 0 else hash_node(sib, cur)
+        local_root = hash_node(local_root, sib) if idx % 2 == 0 else hash_node(sib, local_root)
         idx //= 2
-    # 2. Ascend 2-level building super-tree
+    # 2. Bind (tenant_slot, tenant_leaf_count, local_root) into the authenticated slot leaf and ascend super-tree
+    cur = tenant_slot_leaf(t_slot, t_cnt, local_root)
     s_idx = t_slot
     for sib in top_sibs:
         cur = hash_super_node(cur, sib) if s_idx % 2 == 0 else hash_super_node(sib, cur)
@@ -286,7 +302,7 @@ def verify_shared_root_receipt_ed25519(
     # 3. Verify quorum certificate over (epoch, height, total_cnt, super_root)
     cert_msg = SHARED_CERT_DOMAIN + struct.pack(">IQH32s", epoch, height, total_cnt, super_root)
     signer_indices = [i for i in range(len(validator_pks)) if (bitmap >> i) & 1]
-    if len(signer_indices) != quorum_q:
+    if len(signer_indices) != quorum_q or len(sigs) != quorum_q:
         return False
     try:
         for pk_i, sig in zip(signer_indices, sigs):
@@ -319,7 +335,7 @@ def verify_receipt_ed25519(
 
     cert_msg = CERT_DOMAIN + struct.pack(">IQH32s", epoch, height, leaf_cnt, root)
     signer_indices = [i for i in range(len(validator_pks)) if (bitmap >> i) & 1]
-    if len(signer_indices) != quorum_q:
+    if len(signer_indices) != quorum_q or len(sigs) != quorum_q:
         return False
     try:
         for pk_i, sig in zip(signer_indices, sigs):
@@ -353,7 +369,7 @@ def verify_receipt_mldsa44(
 
     cert_msg = CERT_DOMAIN + struct.pack(">IQH32s", epoch, height, leaf_cnt, root)
     signer_indices = [i for i in range(len(validator_pks)) if (bitmap >> i) & 1]
-    if len(signer_indices) != quorum_q:
+    if len(signer_indices) != quorum_q or len(sigs) != quorum_q:
         return False
     try:
         for pk_i, sig in zip(signer_indices, sigs):
@@ -363,30 +379,41 @@ def verify_receipt_mldsa44(
     return True
 
 class StatefulReceiptVerifier:
-    """Monotonic epoch/height/root guard enforcing Appendix A freshness and dual-quorum handover.
-    Initial trusted validator keys must be installed via an external authenticated bootstrap precondition.
-    Receipts from future epochs are rejected until authorize_epoch_transition verifies a handover
-    signed by both the current and incoming quorums.
+    """In-memory monotonic epoch/height/root guard for flat Ed25519 receipts enforcing
+    Appendix A freshness and dual-quorum handover. Initial trusted validator keys must
+    be installed via an external authenticated bootstrap precondition; durable crash
+    recovery across power loss is a deployment obligation outside this in-memory test.
     """
-    def __init__(self, trusted_epoch: int, validator_pks: list, quorum_q: int, trusted_height: int = 0, accepted_root: bytes | None = None):
+    def __init__(
+        self,
+        trusted_epoch: int,
+        validator_pks: list,
+        quorum_q: int,
+        trusted_height: int = 0,
+        accepted_root: bytes | None = None,
+        history_commitment: bytes | None = None,
+    ):
         self.trusted_epoch = trusted_epoch
         self.validator_pks = list(validator_pks)
         self.quorum_q = quorum_q
         self.trusted_height = trusted_height
         self.accepted_root_at_height = accepted_root
+        self.finalized_history_commitment = history_commitment or (b"\x00" * 32)
 
     def export_checkpoint(self) -> dict:
         return {
             "epoch": self.trusted_epoch,
             "height": self.trusted_height,
             "root": self.accepted_root_at_height.hex() if self.accepted_root_at_height else None,
+            "history_commitment": self.finalized_history_commitment.hex(),
             "quorum_q": self.quorum_q,
         }
 
     @classmethod
     def from_checkpoint(cls, cp: dict, validator_pks: list) -> "StatefulReceiptVerifier":
         root = bytes.fromhex(cp["root"]) if cp["root"] is not None else None
-        return cls(cp["epoch"], validator_pks, cp["quorum_q"], cp["height"], root)
+        hist = bytes.fromhex(cp["history_commitment"])
+        return cls(cp["epoch"], validator_pks, cp["quorum_q"], cp["height"], root, hist)
 
     def authorize_epoch_transition(
         self,
@@ -394,6 +421,7 @@ class StatefulReceiptVerifier:
         activation_height: int,
         new_validator_pks: list,
         new_quorum_q: int,
+        finalized_history_commitment: bytes,
         old_bitmap: int,
         old_sigs: list[bytes],
         new_bitmap: int,
@@ -401,15 +429,36 @@ class StatefulReceiptVerifier:
     ) -> bool:
         if new_epoch != self.trusted_epoch + 1 or activation_height < self.trusted_height:
             return False
-        if not (1 <= new_quorum_q <= len(new_validator_pks)):
+        if not (1 <= new_quorum_q <= len(new_validator_pks) <= 255):
             return False
-        new_keys_digest = hashlib.sha256(b"".join(pk.public_bytes(Encoding.Raw, PublicFormat.Raw) for pk in new_validator_pks)).digest()
-        last_root = self.accepted_root_at_height or (b"\x00" * 32)
-        handover_msg = HANDOVER_DOMAIN + struct.pack(">IIQ32s32s", self.trusted_epoch, new_epoch, activation_height, last_root, new_keys_digest)
+        if len(finalized_history_commitment) != 32:
+            return False
+        # Require strictly unique incoming validator keys
+        raw_new_keys = [pk.public_bytes(Encoding.Raw, PublicFormat.Raw) for pk in new_validator_pks]
+        if len(set(raw_new_keys)) != len(raw_new_keys):
+            return False
+        if (old_bitmap >> len(self.validator_pks)) or (new_bitmap >> len(new_validator_pks)):
+            return False
         old_idx = [i for i in range(len(self.validator_pks)) if (old_bitmap >> i) & 1]
         new_idx = [i for i in range(len(new_validator_pks)) if (new_bitmap >> i) & 1]
-        if len(old_idx) != self.quorum_q or len(new_idx) != new_quorum_q:
+        # Strict cardinality enforcement before verification loops
+        if len(old_idx) != self.quorum_q or len(old_sigs) != self.quorum_q:
             return False
+        if len(new_idx) != new_quorum_q or len(new_sigs) != new_quorum_q:
+            return False
+
+        new_keys_digest = hashlib.sha256(b"".join(raw_new_keys)).digest()
+        last_block_root = self.accepted_root_at_height or (b"\x00" * 32)
+        handover_msg = HANDOVER_DOMAIN + struct.pack(
+            ">IIQB32s32s32s",
+            self.trusted_epoch,
+            new_epoch,
+            activation_height,
+            new_quorum_q,
+            last_block_root,
+            finalized_history_commitment,
+            new_keys_digest,
+        )
         try:
             for i, sig in zip(old_idx, old_sigs):
                 self.validator_pks[i].verify(sig, handover_msg)
@@ -420,6 +469,7 @@ class StatefulReceiptVerifier:
         self.trusted_epoch = new_epoch
         self.trusted_height = activation_height
         self.accepted_root_at_height = None
+        self.finalized_history_commitment = finalized_history_commitment
         self.validator_pks = list(new_validator_pks)
         self.quorum_q = new_quorum_q
         return True
@@ -428,7 +478,6 @@ class StatefulReceiptVerifier:
         if len(receipt) < 49:
             return False
         epoch, height, root, _, _, _ = struct.unpack(">IQ32sBHH", receipt[:49])
-        # Reject stale AND unauthorized future epochs (epoch must match installed trusted_epoch)
         if epoch != self.trusted_epoch:
             return False
         if height < self.trusted_height:
@@ -456,9 +505,9 @@ def binomial_interval(values):
 def run_boundary_tests(symmetric_key, device, pq_device, keys, pq_keys, pub, pq_pub, payload, u0, u1, uq):
     """Verify Appendix A boundary cases: m=0 rejection, m=1 singleton (d=0),
     non-power-of-two last-leaf proof, explicit-nonce tamper rejection, full ML-DSA
-    origin-to-receipt vector, two-level shared-root receipt (with empty tenant),
-    and stateful guard checks (stale epoch, unauthorized future epoch, conflicting
-    same-height root, restart restoration, and authorized dual-quorum handover).
+    origin-to-receipt vector, two-level shared-root receipt (with authenticated
+    tenant_leaf_count and empty tenant), and complete positive/negative stateful
+    guard checks.
     """
     # 1. Empty block (m = 0) rejected
     try:
@@ -513,13 +562,13 @@ def run_boundary_tests(symmetric_key, device, pq_device, keys, pq_keys, pub, pq_
     pq_tampered[-1] ^= 1
     assert not verify_receipt_mldsa44(bytes(pq_tampered), uq, pq_pub, 3)
 
-    # 6. Two-level shared-root receipt (including an empty tenant slot 3; N=20k d_local=9 -> 597 B <= 604 B -> 9 frames)
+    # 6. Two-level shared-root receipt (authenticated slot + local leaf count + empty tenant slot 3; 597 B -> 9 frames)
     t0_leaves = [u0] + [os.urandom(104) for _ in range(416)]  # 417 leaves -> d_local = 9
     t0_root, t0_tree = build_merkle_tree(t0_leaves)
     t1_root, _ = build_merkle_tree([os.urandom(104) for _ in range(5)])
     t2_root, _ = build_merkle_tree([os.urandom(104) for _ in range(4)])
-    t3_root = empty_tenant_root(3)  # empty tenant placeholder
-    sup_root, sup_levels = build_super_tree([t0_root, t1_root, t2_root, t3_root])
+    t3_root = empty_tenant_root(3)  # empty tenant placeholder (m_t = 0)
+    sup_root, sup_levels = build_super_tree([(0, 417, t0_root), (1, 5, t1_root), (2, 4, t2_root), (3, 0, t3_root)])
     total_cnt = 417 + 5 + 4 + 0
     sup_cert = SHARED_CERT_DOMAIN + struct.pack(">IQH32s", 1, 4204, total_cnt, sup_root)
     sup_sigs = [s.sign(sup_cert) for s in keys[:3]]
@@ -528,13 +577,18 @@ def run_boundary_tests(symmetric_key, device, pq_device, keys, pq_keys, pub, pq_
     )
     assert len(shared_rcpt) == 597 and radio_cost(len(shared_rcpt), 18.8)[0] == 9
     assert verify_shared_root_receipt_ed25519(shared_rcpt, u0, pub, 3)
-    # Wrong tenant slot fails
+    # 6a. Wrong tenant slot fails
     bad_slot_rcpt = encode_shared_root_receipt(
         1, 4204, sup_root, 0b111, 1, total_cnt, 0, 417, sup_sigs, merkle_proof(t0_tree, 0), super_proof(sup_levels, 0)
     )
     assert not verify_shared_root_receipt_ed25519(bad_slot_rcpt, u0, pub, 3)
+    # 6b. Forged tenant_leaf_count (417 -> 416, same depth d_local=9) fails super-root commitment!
+    bad_cnt_rcpt = encode_shared_root_receipt(
+        1, 4204, sup_root, 0b111, 0, total_cnt, 0, 416, sup_sigs, merkle_proof(t0_tree, 0), super_proof(sup_levels, 0)
+    )
+    assert not verify_shared_root_receipt_ed25519(bad_cnt_rcpt, u0, pub, 3)
 
-    # 7. Stateful guard: stale epoch, unauthorized future epoch, conflicting same-height root, restart restore, authorized handover
+    # 7. Stateful guard: positive + comprehensive negative transition tests proving state immutability on failure
     guard = StatefulReceiptVerifier(trusted_epoch=1, validator_pks=pub, quorum_q=3, trusted_height=4200)
     assert guard.verify_ed25519(s_rcpt, u0)  # epoch 1, height 4201 accepted
 
@@ -546,35 +600,56 @@ def run_boundary_tests(symmetric_key, device, pq_device, keys, pq_keys, pub, pq_
     # 7b. Unauthorized future epoch 2 rejected before handover
     fut_cert = CERT_DOMAIN + struct.pack(">IQH32s", 2, 4205, 1, s_root)
     fut_rcpt = encode_receipt(2, 4205, s_root, 0b111, 0, 1, [s.sign(fut_cert) for s in keys[:3]], [])
-    assert verify_receipt_ed25519(fut_rcpt, u0, pub, 3)  # statelessly valid under old keys
-    assert not guard.verify_ed25519(fut_rcpt, u0)       # stateful guard rejects unauthorized future epoch
+    assert verify_receipt_ed25519(fut_rcpt, u0, pub, 3)
+    assert not guard.verify_ed25519(fut_rcpt, u0)
 
-    # 7c. Conflicting same-height root (epoch 1, height 4201, different root) rejected
+    # 7c. Conflicting same-height root rejected
     alt_root, _ = build_merkle_tree([u1])
     alt_cert = CERT_DOMAIN + struct.pack(">IQH32s", 1, 4201, 1, alt_root)
     alt_rcpt = encode_receipt(1, 4201, alt_root, 0b111, 0, 1, [s.sign(alt_cert) for s in keys[:3]], [])
     assert verify_receipt_ed25519(alt_rcpt, u1, pub, 3)
     assert not guard.verify_ed25519(alt_rcpt, u1)
 
-    # 7d. Restart restoration preserves monotonic height & rejects lower height 4200
+    # 7d. In-memory checkpoint export/restore preserves monotonic height & rejects rollback
     saved_cp = guard.export_checkpoint()
     restored = StatefulReceiptVerifier.from_checkpoint(saved_cp, pub)
     old_h_cert = CERT_DOMAIN + struct.pack(">IQH32s", 1, 4200, 1, s_root)
     old_h_rcpt = encode_receipt(1, 4200, s_root, 0b111, 0, 1, [s.sign(old_h_cert) for s in keys[:3]], [])
     assert not restored.verify_ed25519(old_h_rcpt, u0)
 
-    # 7e. Authorized dual-quorum epoch transition to epoch 2 with fresh validator set
+    # 7e. Negative handover tests (must return False and leave state completely unchanged)
     new_keys = [Ed25519PrivateKey.generate() for _ in range(4)]
     new_pub = [sk.public_key() for sk in new_keys]
     new_keys_digest = hashlib.sha256(b"".join(pk.public_bytes(Encoding.Raw, PublicFormat.Raw) for pk in new_pub)).digest()
-    h_msg = HANDOVER_DOMAIN + struct.pack(">IIQ32s32s", 1, 2, 4205, s_root, new_keys_digest)
+    hist_commit = hashlib.sha256(b"TLB-HIST-v1|" + s_root).digest()
+    h_msg = HANDOVER_DOMAIN + struct.pack(">IIQB32s32s32s", 1, 2, 4205, 3, s_root, hist_commit, new_keys_digest)
     old_h_sigs = [s.sign(h_msg) for s in keys[:3]]
     new_h_sigs = [s.sign(h_msg) for s in new_keys[:3]]
-    assert restored.authorize_epoch_transition(2, 4205, new_pub, 3, 0b111, old_h_sigs, 0b111, new_h_sigs)
+    snap = restored.export_checkpoint()
+
+    # Empty/truncated signature lists MUST fail
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, [], 0b111, new_h_sigs)
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, old_h_sigs[:2], 0b111, new_h_sigs)
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, old_h_sigs, 0b111, new_h_sigs[:2])
+    # Threshold mismatch (signed for q=3, supplied q=2) MUST fail
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 2, hist_commit, 0b111, old_h_sigs, 0b011, new_h_sigs[:2])
+    # Duplicate incoming validator key MUST fail
+    dup_pub = [new_pub[0], new_pub[0], new_pub[2], new_pub[3]]
+    assert not restored.authorize_epoch_transition(2, 4205, dup_pub, 3, hist_commit, 0b111, old_h_sigs, 0b111, new_h_sigs)
+    # Corrupted old or new signature MUST fail
+    bad_old = [bytes([old_h_sigs[0][0] ^ 1]) + old_h_sigs[0][1:]] + old_h_sigs[1:]
+    bad_new = [bytes([new_h_sigs[0][0] ^ 1]) + new_h_sigs[0][1:]] + new_h_sigs[1:]
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, bad_old, 0b111, new_h_sigs)
+    assert not restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, old_h_sigs, 0b111, bad_new)
+    # Verify failed transitions left trusted state 100% unchanged
+    assert restored.export_checkpoint() == snap and restored.validator_pks == pub
+
+    # 7f. Valid dual-quorum handover succeeds and advances epoch
+    assert restored.authorize_epoch_transition(2, 4205, new_pub, 3, hist_commit, 0b111, old_h_sigs, 0b111, new_h_sigs)
     ep2_cert = CERT_DOMAIN + struct.pack(">IQH32s", 2, 4206, 1, s_root)
     ep2_rcpt = encode_receipt(2, 4206, s_root, 0b111, 0, 1, [s.sign(ep2_cert) for s in new_keys[:3]], [])
     assert restored.verify_ed25519(ep2_rcpt, u0)
-    assert not restored.verify_ed25519(s_rcpt, u0)  # old epoch 1 now rejected
+    assert not restored.verify_ed25519(s_rcpt, u0)
 
 def fixtures():
     symmetric_key = os.urandom(16)
@@ -629,7 +704,7 @@ def fixtures():
 def main():
     if '--self-test' in sys.argv:
         fixtures()
-        print('All 7 wire-length assertions, shared-root (597 B, empty tenant), and stateful handover/freshness tests passed.')
+        print('All 7 wire-length assertions, authenticated shared-root (597 B, slot+count binding), and complete positive/negative handover tests passed.')
         return
     out = Path(os.environ.get('TLB_OUT', '.')); out.mkdir(exist_ok=True, parents=True)
     loops, blocks, warmup = 25, 41, 25
@@ -668,9 +743,9 @@ def main():
     info = Path('/proc/cpuinfo').read_text() if Path('/proc/cpuinfo').exists() else ''
     fields = dict(line.split(':', 1) for line in info.split('\n\n')[0].splitlines() if ':' in line)
     fields = {k.strip(): v.strip() for k, v in fields.items()}
-    env = dict(cpu=fields.get('model name', platform.processor()), architecture=platform.machine(), os=platform.freedesktop_os_release().get('PRETTY_NAME') if hasattr(platform, 'freedesktop_os_release') else platform.system(), kernel=platform.release(), python=platform.python_version(), implementation=platform.python_implementation(), cryptography=cryptography.__version__, openssl=backend.openssl_version_text(), ascon=version('ascon'), aead='pre-standard Ascon-128a; SP 800-232 conformance untested', affinity=affinity[:1], seed=seed, blocks=blocks, calls_per_block=loops, warmups_per_operation=warmup, interval_coverage=coverage, clock='perf_counter_ns', tamper='origin signature, explicit nonce, certificate root, validator signature, Merkle sibling, shared-root tenant slot, stale/future epoch, conflicting root, handover', all_seven_wire_lengths=True)
+    env = dict(cpu=fields.get('model name', platform.processor()), architecture=platform.machine(), os=platform.freedesktop_os_release().get('PRETTY_NAME') if hasattr(platform, 'freedesktop_os_release') else platform.system(), kernel=platform.release(), python=platform.python_version(), implementation=platform.python_implementation(), cryptography=cryptography.__version__, openssl=backend.openssl_version_text(), ascon=version('ascon'), aead='pre-standard Ascon-128a; SP 800-232 conformance untested', affinity=affinity[:1], seed=seed, blocks=blocks, calls_per_block=loops, warmups_per_operation=warmup, interval_coverage=coverage, clock='perf_counter_ns', tamper='origin signature, explicit nonce, certificate root, validator signature, Merkle sibling, shared-root slot+count, stale/future epoch, conflicting root, negative/positive dual-quorum handover', all_seven_wire_lengths=True)
     (out / 'benchmark_environment.json').write_text(json.dumps(env, indent=2) + '\n')
-    print(json.dumps(env)); print('Seven length assertions, shared-root, handover, and all mutation checks passed.')
+    print(json.dumps(env)); print('Seven length assertions, authenticated shared-root, handover negative/positive suite, and all mutation checks passed.')
     for row in rows: print(row['wire_bytes'], round(row['median_ms'], 5), round(row['ci95_low_ms'], 5), round(row['ci95_high_ms'], 5))
 
 if __name__ == '__main__':

@@ -18,7 +18,7 @@ This repository provides the complete reproducible artifacts, PRISMA 2020 search
 | Records removed before screening | 9,905 | 8,835 duplicates (8,458 DOI + 377 title), 13 date, 136 non-English, 921 ineligible type |
 | Records screened (title/abstract) | 14,309 | Independent validation: κ = 0.97 (*N* = 11,000); κ = 0.91 (*N* = 8,000) |
 | Full-text reports assessed | 3,093 | 0 unretrieved; 3,052 excluded at full text |
-| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 16–20 map 38 domain rows (33 core + 5 industrial); Table 21 maps 8 Mobility studies) |
+| **Core primary studies synthesized** | **41** | Plus 5 purposive industrial exemplars (Tables 16–20 map 30 domain rows [25 core + 5 industrial] and Table 21 maps 8 core Mobility studies = 38 rows total in `domain_evidence.csv`) |
 
 ### TLB-IoT Worked Budget & Host Timing Highlights
 
@@ -89,8 +89,9 @@ If you use this survey, extraction register, or benchmark harness, please cite:
 
 Code and scripts are released under the **MIT License**; datasets, extraction registers, and figures are released under **CC-BY-4.0**. See [`LICENSE`](LICENSE) for details.
 
-## Release Verification (Final-7)
+## Release Verification (Final-8)
 
-- Run `python3 calculations.py` to verify all PRISMA counts, 38-row `domain_evidence.csv`, typical vs. ceiling block averages (`819.52` vs. `848` on-air B), separate 4-tenant root budgets (`337 B` / `529 B` / `14.464` ch equiv), aggregate 20,000-device radio load (`15.75` ch equiv), and packet-loss sensitivity.
-- Run `python3 tlb_iot_benchmark.py --self-test` to verify all 7 wire-length assertions, explicit-nonce origin signature coverage, singleton `m=1 (d=0, 241 B)` proof, empty-block rejection, non-power-of-two last-leaf proof, full ML-DSA-44 origin-to-receipt vector, and stateful stale-epoch/rollback rejection without overwriting the published AMD EPYC 7763 timing CSVs.
-- Verify file integrity against `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`).
+- **Drop-In Sync Package Note:** `GitHub_Sync_Final-8.zip` is an overlay containing the 16 updated scripts, registers, vector SVGs, documentation, and `SHA256SUMS.txt` (with no `.tex` sources) designed to be extracted directly over the base repository; the complete modular LaTeX manuscript sources are distributed in `Blockchain_IoT_Q1_Overleaf_Final-8.zip`.
+- Run `python3 calculations.py` to verify all PRISMA counts, 38-row `domain_evidence.csv`, direct 127/127 bibliography alignment (including `main.aux` when present), typical vs. ceiling block averages (`819.52` vs. `848` on-air B), separate 4-tenant root budgets (`337 B` / `529 B` / `14.464` ch equiv), two-level shared-root budgets (`780.80` on-air B = `4.72%` saving at `N=200`; `597 B` / `15.80` ch equiv = `98.73%` of 16 channels at `N=20,000`), and packet-loss sensitivity.
+- Run `python3 tlb_iot_benchmark.py --self-test` to verify all 7 wire-length assertions, explicit-nonce origin signature coverage, singleton `m=1 (d=0, 241 B)` proof, empty-block rejection, non-power-of-two last-leaf proof, full ML-DSA-44 origin-to-receipt vector, two-level shared-root `tenant_slot_leaf(slot, leaf_count, tenant_root)` commitment and count-tamper rejection (`417 -> 416`), and strict dual-quorum epoch handover (exact signer-to-signature cardinality, unique incoming keys, threshold/history binding, and non-mutating failure checks) without overwriting the published Final-5 AMD EPYC 7763 timing CSVs.
+- Verify file integrity against `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`) and release archive integrity against `RELEASE_CHECKSUMS_Final-8.txt`.
